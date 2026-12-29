@@ -131,6 +131,7 @@
           <option value="其他">其他</option>
         </select>
         <button type="button" class="btn-secondary btn-sm" id="refreshBtn">🔄 重新整理</button>
+        <button type="button" class="btn-secondary btn-sm" id="resetTokenBtn">🔑 重設密碼</button>
       </div>
       <div id="medList"><div class="empty">資料載入中...</div></div>
     </div>
@@ -139,8 +140,20 @@
   <script>
     // ▼ 請把下面這串網址換成你自己的 Google Apps Script 部署網址（結尾為 /exec）
     const GAS_URL = 'https://script.google.com/macros/s/AKfycbwsdoyvuhdnjsR_MlbVTX7iTZ7q7HTNzGane9fcMv9WhNrgfSe31byMVCmhNs8nfwuVSA/exec';
+    const TOKEN_KEY = 'family_hub_token';
 
     let meds = [];
+
+    function getToken(forcePrompt = false) {
+      let token = localStorage.getItem(TOKEN_KEY);
+      if (!token || forcePrompt) {
+        token = prompt('請輸入家庭存取密碼：');
+        if (token && token.trim()) {
+          localStorage.setItem(TOKEN_KEY, token.trim());
+        }
+      }
+      return (localStorage.getItem(TOKEN_KEY) || '').trim();
+    }
 
     const statusEl = document.getElementById('status');
     const medListEl = document.getElementById('medList');
@@ -174,14 +187,25 @@
     }
 
     async function fetchMeds() {
+      const token = getToken();
+      if (!token) {
+        setStatus('🔒 尚未輸入密碼');
+        medListEl.innerHTML = '<div class="empty">請點擊「🔑 重設密碼」輸入家庭存取密碼。</div>';
+        return;
+      }
+
       setStatus('☁️ 同步中...');
       try {
-        const res = await fetch(GAS_URL);
+        const res = await fetch(`${GAS_URL}?token=${encodeURIComponent(token)}`);
         const json = await res.json();
         if (json.status === 'ok') {
           meds = json.data || [];
           render();
           setStatus(`✅ 已同步（共 ${meds.length} 筆）`);
+        } else if (json.message === 'unauthorized') {
+          localStorage.removeItem(TOKEN_KEY);
+          alert('密碼錯誤，請重新輸入');
+          await fetchMeds();
         } else {
           setStatus('⚠️ 讀取失敗');
         }
@@ -192,16 +216,26 @@
     }
 
     async function postAction(payload) {
+      const token = getToken();
+      if (!token) {
+        alert('尚未輸入家庭存取密碼');
+        return;
+      }
+
       setStatus('☁️ 儲存中...');
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ ...payload, token })
         });
         const json = await res.json();
         if (json.status === 'ok') {
           await fetchMeds();
+        } else if (json.message === 'unauthorized') {
+          localStorage.removeItem(TOKEN_KEY);
+          alert('密碼錯誤，請重新輸入');
+          setStatus('🔒 驗證失敗');
         } else {
           alert('操作失敗：' + (json.message || '未知錯誤'));
           setStatus('⚠️ 儲存失敗');
@@ -314,6 +348,11 @@
     searchInput.addEventListener('input', render);
     filterCategory.addEventListener('change', render);
     document.getElementById('refreshBtn').addEventListener('click', fetchMeds);
+    document.getElementById('resetTokenBtn').addEventListener('click', () => {
+      if (getToken(true)) {
+        fetchMeds();
+      }
+    });
 
     fetchMeds();
   </script>

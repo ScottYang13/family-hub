@@ -1,35 +1,96 @@
-<!-- 生活採購清單入口卡片 -->
-<a href="shopping.html"
-   class="group block bg-white border border-[#E5E0D8] rounded-2xl p-5 shadow-[0_1px_2px_rgba(51,48,43,0.03)] hover:border-[#7C8F78] hover:shadow-md transition-all">
-  <div class="flex items-start justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <!-- 圖示區塊 -->
-      <div class="w-11 h-11 rounded-xl bg-[#EDF1EC] text-[#677863] flex items-center justify-center shrink-0 group-hover:bg-[#7C8F78] group-hover:text-white transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-        </svg>
-      </div>
-      <div>
-        <h2 class="text-base font-medium text-[#33302B] group-hover:text-[#677863] transition-colors">
-          生活採購清單
-        </h2>
-        <p class="text-xs text-[#7B7469] mt-0.5">
-          通路分類篩選 · 常買項目一鍵回購
-        </p>
-      </div>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>萬事屋</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    body {
+      background: #0f172a;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding-top: 24px; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    .subtitle { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+    .card .emoji { font-size: 32px; margin-bottom: 10px; }
+    .card h2 { font-size: 18px; margin: 0 0 6px; }
+    .card p { font-size: 13px; color: #94a3b8; margin: 0; line-height: 1.5; }
+    .card-badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 2px 8px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏠 萬事屋</h1>
+    <p class="subtitle">常用的生活工具與查詢清單</p>
+
+    <div class="grid">
+      <a class="card" href="medicine.html">
+        <div class="emoji">💊</div>
+        <h2>家庭用藥清單</h2>
+        <p>查看常備藥品、保存期限提醒與庫存紀錄</p>
+      </a>
+      <a class="card" href="movies.html">
+        <div class="emoji">🎬</div>
+        <h2>台北電影優惠</h2>
+        <p>各影城信用卡折扣、會員價與票價試算</p>
+      </a>
+      <a class="card" href="luggage.html">
+        <div class="emoji">🧳</div>
+        <h2>旅遊行李清單</h2>
+        <p>管理多趟旅程、共用行李項目與打包勾選進度</p>
+      </a>
+      <a class="card" href="shopping.html">
+        <div class="emoji">🛒</div>
+        <h2>生活採購清單</h2>
+        <p>通路與分類篩選、常買項目一鍵回購</p>
+        <span id="homeShoppingPendingCount" class="card-badge">讀取中...</span>
+      </a>
     </div>
-
-    <!-- 右側箭頭 -->
-    <svg class="w-4 h-4 text-[#7B7469] mt-1 shrink-0 group-hover:translate-x-0.5 group-hover:text-[#677863] transition-all" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-    </svg>
   </div>
 
-  <!-- 底部即時數量預覽（選配，可搭配下方 JS 顯示） -->
-  <div class="mt-4 pt-3 border-t border-[#E5E0D8]/70 flex items-center justify-between text-xs">
-    <span class="text-[#7B7469]">目前待採購</span>
-    <span id="homeShoppingPendingCount" class="font-medium text-[#677863] bg-[#EDF1EC] px-2 py-0.5 rounded-full">
-      讀取中...
-    </span>
-  </div>
-</a>
+  <script src="assets/nav.js"></script>
+  <script>
+    (function updateShoppingBadge() {
+      const badge = document.getElementById('homeShoppingPendingCount');
+      if (!badge) return;
+      try {
+        const raw = localStorage.getItem('family_hub_shopping_v1');
+        if (!raw) {
+          badge.textContent = '預設 6 項待買';
+          return;
+        }
+        const data = JSON.parse(raw);
+        const pending = (data.shoppingItems || []).filter(item => !item.checked).length;
+        badge.textContent = pending > 0 ? `${pending} 項待買` : '已全部買齊';
+      } catch {
+        badge.style.display = 'none';
+      }
+    })();
+  </script>
+</body>
+</html>

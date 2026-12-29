@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <link rel="stylesheet" href="assets/theme.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="家庭醫藥箱" />
+  <title>家庭常備藥物清單</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --bg: #f0fdfa;
+      --card: #ffffff;
+      --text: #134e4a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --border: #ccfbf1;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; padding: 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 1.4rem; color: var(--text); }
+    .sync-status { font-size: 0.85rem; color: var(--muted); }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; border: 1px solid var(--border); }
+    .form-title { margin: 0 0 12px 0; font-size: 1.05rem; color: var(--text); font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    textarea { resize: vertical; min-height: 52px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    button { padding: 9px 14px; border: none; border-radius: 8px; font-size: 0.9rem; cursor: pointer; font-weight: 600; transition: 0.15s; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-toggle { width: 100%; margin-bottom: 16px; padding: 11px; font-size: 0.95rem; background: var(--primary); color: #fff; border-radius: 10px; box-shadow: 0 2px 6px rgba(15,118,110,0.2); }
+    .btn-toggle:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-edit { background: #e0f2fe; color: #0369a1; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .toolbar input { flex: 1; min-width: 160px; }
+    .toolbar select { width: auto; }
+    .med-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; background: #fff; }
+    .med-item.expired { border-left: 4px solid var(--danger); background: #fef2f2; }
+    .med-item.soon { border-left: 4px solid var(--warning); background: #fffbeb; }
+    .med-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 0.72rem; padding: 2px 7px; border-radius: 99px; background: #ccfbf1; color: var(--primary); font-weight: 600; }
+    .badge.danger { background: #fecaca; color: var(--danger); }
+    .badge.warning { background: #fde68a; color: #92400e; }
+    .med-meta { font-size: 0.85rem; color: #475569; line-height: 1.5; }
+    .med-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 0; }
+    .hidden { display: none !important; }
+    @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <script src="assets/nav.js"></script>
+  <div class="container">
+    <header>
+      <h1>💊 家庭常備藥物清單</h1>
+      <div class="sync-status" id="status">準備就緒</div>
+    </header>
+
+    <!-- 平常只顯示這個按鈕 -->
+    <button type="button" class="btn-toggle" id="openAddBtn">＋ 新增藥物</button>
+
+    <!-- 預設隱藏的新增／編輯表單區塊 -->
+    <div class="card hidden" id="formCard">
+      <div class="form-title" id="formTitle">新增藥物</div>
+      <form id="medForm">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div>
+            <label>藥物名稱 *</label>
+            <input type="text" id="name" required placeholder="例如：普拿疼加強錠" />
+          </div>
+          <div>
+            <label>分類</label>
+            <select id="category">
+              <option value="解熱鎮痛">解熱鎮痛</option>
+              <option value="感冒鼻炎">感冒鼻炎</option>
+              <option value="腸胃用藥">腸胃用藥</option>
+              <option value="外傷皮膚">外傷皮膚</option>
+              <option value="過敏眼藥">過敏眼藥</option>
+              <option value="保健常備">保健常備</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label>數量 / 規格</label>
+            <input type="text" id="qty" placeholder="例如：剩 1 盒 / 10 顆" />
+          </div>
+          <div>
+            <label>有效期限</label>
+            <input type="date" id="expiry" />
+          </div>
+          <div class="full">
+            <label>存放位置</label>
+            <input type="text" id="location" placeholder="例如：客廳醫藥箱上層" />
+          </div>
+          <div class="full">
+            <label>備註 / 用法</label>
+            <textarea id="note" placeholder="例如：飯後服用、每次 1 顆"></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" id="submitBtn">＋ 新增至雲端清單</button>
+          <button type="button" class="btn-secondary" id="cancelBtn">取消</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="搜尋藥物名稱、位置或備註..." />
+        <select id="filterCategory">
+          <option value="">全部分類</option>
+          <option value="解熱鎮痛">解熱鎮痛</option>
+          <option value="感冒鼻炎">感冒鼻炎</option>
+          <option value="腸胃用藥">腸胃用藥</option>
+          <option value="外傷皮膚">外傷皮膚</option>
+          <option value="過敏眼藥">過敏眼藥</option>
+          <option value="保健常備">保健常備</option>
+          <option value="其他">其他</option>
+        </select>
+        <button type="button" class="btn-secondary btn-sm" id="refreshBtn">🔄 重新整理</button>
+      </div>
+      <div id="medList"><div class="empty">資料載入中...</div></div>
+    </div>
+  </div>
+
+  <script>
+    // ▼ 請把下面這串網址換成你自己的 Google Apps Script 部署網址（結尾為 /exec）
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwsdoyvuhdnjsR_MlbVTX7iTZ7q7HTNzGane9fcMv9WhNrgfSe31byMVCmhNs8nfwuVSA/exec';
+
+    let meds = [];
+
+    const statusEl = document.getElementById('status');
+    const medListEl = document.getElementById('medList');
+    const openAddBtn = document.getElementById('openAddBtn');
+    const formCard = document.getElementById('formCard');
+    const formTitle = document.getElementById('formTitle');
+    const form = document.getElementById('medForm');
+    const editIdEl = document.getElementById('editId');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const searchInput = document.getElementById('searchInput');
+    const filterCategory = document.getElementById('filterCategory');
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function openForm(isEdit = false) {
+      formCard.classList.remove('hidden');
+      openAddBtn.classList.add('hidden');
+      formTitle.textContent = isEdit ? '編輯藥物' : '新增藥物';
+      submitBtn.textContent = isEdit ? '💾 儲存修改' : '＋ 新增至雲端清單';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeAndResetForm() {
+      form.reset();
+      editIdEl.value = '';
+      formCard.classList.add('hidden');
+      openAddBtn.classList.remove('hidden');
+    }
+
+    async function fetchMeds() {
+      setStatus('☁️ 同步中...');
+      try {
+        const res = await fetch(GAS_URL);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          meds = json.data || [];
+          render();
+          setStatus(`✅ 已同步（共 ${meds.length} 筆）`);
+        } else {
+          setStatus('⚠️ 讀取失敗');
+        }
+      } catch (e) {
+        setStatus('❌ 連線失敗，請檢查 GAS_URL');
+        medListEl.innerHTML = '<div class="empty">無法連線至 Google 試算表，請確認網址與部署權限。</div>';
+      }
+    }
+
+    async function postAction(payload) {
+      setStatus('☁️ 儲存中...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          await fetchMeds();
+        } else {
+          alert('操作失敗：' + (json.message || '未知錯誤'));
+          setStatus('⚠️ 儲存失敗');
+        }
+      } catch (e) {
+        alert('連線錯誤，請稍後再試。');
+        setStatus('❌ 連線錯誤');
+      }
+    }
+
+    function getExpiryBadge(expiryStr) {
+      if (!expiryStr) return { cls: '', html: '' };
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryStr);
+      const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return { cls: 'expired', html: '<span class="badge danger">已過期</span>' };
+      if (diffDays <= 30) return { cls: 'soon', html: `<span class="badge warning">剩 ${diffDays} 天</span>` };
+      return { cls: '', html: '' };
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = filterCategory.value;
+      const filtered = meds.filter(m => {
+        const matchCat = !cat || m.category === cat;
+        const matchQ = !q || [m.name, m.location, m.note, m.qty].some(v => (v || '').toLowerCase().includes(q));
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        medListEl.innerHTML = '<div class="empty">目前沒有符合條件的藥物紀錄。</div>';
+        return;
+      }
+
+      medListEl.innerHTML = filtered.map(m => {
+        const expInfo = getExpiryBadge(m.expiry);
+        return `
+          <div class="med-item ${expInfo.cls}">
+            <div>
+              <div class="med-title">
+                <span>${escapeHtml(m.name)}</span>
+                <span class="badge">${escapeHtml(m.category)}</span>
+                ${expInfo.html}
+              </div>
+              <div class="med-meta">
+                ${m.qty ? `數量：${escapeHtml(m.qty)}<br>` : ''}
+                ${m.expiry ? `效期：${escapeHtml(m.expiry)}<br>` : ''}
+                ${m.location ? `位置：${escapeHtml(m.location)}<br>` : ''}
+                ${m.note ? `備註：${escapeHtml(m.note)}` : ''}
+              </div>
+            </div>
+            <div class="med-actions">
+              <button class="btn-edit btn-sm" onclick="startEdit('${escapeHtml(m.id)}')">編輯</button>
+              <button class="btn-danger btn-sm" onclick="removeMed('${escapeHtml(m.id)}', '${escapeHtml(m.name)}')">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+
+    window.startEdit = function(id) {
+      const item = meds.find(m => String(m.id) === String(id));
+      if (!item) return;
+      editIdEl.value = item.id;
+      document.getElementById('name').value = item.name;
+      document.getElementById('category').value = item.category;
+      document.getElementById('qty').value = item.qty;
+      document.getElementById('expiry').value = item.expiry;
+      document.getElementById('location').value = item.location;
+      document.getElementById('note').value = item.note;
+      openForm(true);
+    };
+
+    window.removeMed = function(id, name) {
+      if (!confirm(`確定要刪除「${name}」嗎？`)) return;
+      postAction({ action: 'delete', id });
+    };
+
+    openAddBtn.addEventListener('click', () => {
+      form.reset();
+      editIdEl.value = '';
+      openForm(false);
+    });
+
+    cancelBtn.addEventListener('click', closeAndResetForm);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const item = {
+        id: editIdEl.value || String(Date.now()),
+        name: document.getElementById('name').value.trim(),
+        category: document.getElementById('category').value,
+        qty: document.getElementById('qty').value.trim(),
+        expiry: document.getElementById('expiry').value,
+        location: document.getElementById('location').value.trim(),
+        note: document.getElementById('note').value.trim()
+      };
+      const action = editIdEl.value ? 'update' : 'add';
+      await postAction({ action, item });
+      closeAndResetForm();
+    });
+
+    searchInput.addEventListener('input', render);
+    filterCategory.addEventListener('change', render);
+    document.getElementById('refreshBtn').addEventListener('click', fetchMeds);
+
+    fetchMeds();
+  </script>
+</body>
+</html>

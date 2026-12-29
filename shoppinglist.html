@@ -11,9 +11,6 @@
   <meta name="apple-mobile-web-app-title" content="採購清單" />
   <meta name="theme-color" content="#F7F5F0" />
 
-  <!-- 若要套用 family-hub 共用樣式，可取消下方註解 -->
-  <!-- <link rel="stylesheet" href="assets/theme.css" /> -->
-
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans TC -->
@@ -91,25 +88,7 @@
 </head>
 <body class="font-sans antialiased min-h-screen pb-12 selection:bg-muji-sageLight selection:text-muji-text">
 
-  <!-- family-hub 共用導覽列（若已改由 assets/nav.js 自動注入，可移除此 nav 區塊並改引入 nav.js） -->
-  <nav aria-label="Family Hub 導覽" class="bg-muji-surface/90 border-b border-muji-border/80">
-    <div class="max-w-3xl mx-auto px-4 h-11 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-muji-muted hover:text-muji-text whitespace-nowrap transition-colors">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
-        <span>Family Hub</span>
-      </a>
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <a href="index.html" class="px-2.5 py-1 rounded-lg text-xs text-muji-muted hover:text-muji-text hover:bg-muji-subtle whitespace-nowrap transition-colors">首頁</a>
-        <a href="movies.html" class="px-2.5 py-1 rounded-lg text-xs text-muji-muted hover:text-muji-text hover:bg-muji-subtle whitespace-nowrap transition-colors">電影</a>
-        <a href="medicine.html" class="px-2.5 py-1 rounded-lg text-xs text-muji-muted hover:text-muji-text hover:bg-muji-subtle whitespace-nowrap transition-colors">藥箱</a>
-        <a href="shopping.html" aria-current="page" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-muji-sageLight text-muji-sageDark whitespace-nowrap">採購</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- 頂部固定操作列 -->
+  <!-- 頂部固定操作列（上方共用導覽列由 assets/nav.js 自動注入） -->
   <header class="sticky top-0 z-30 bg-muji-bg/95 backdrop-blur-md border-b border-muji-border">
     <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -462,8 +441,8 @@
     </div>
   </div>
 
-  <!-- 若未來改用 assets/nav.js 統一注入導覽列，可取消下方註解 -->
-  <!-- <script src="assets/nav.js" defer></script> -->
+  <!-- 共用導覽列（自動注入至 body 最上方） -->
+  <script src="assets/nav.js" defer></script>
 
   <script>
     const STORAGE_KEY = 'family_hub_shopping_v1';
@@ -493,18 +472,22 @@
       ]
     };
 
+    function cloneData(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
     function loadPersistedData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_DATA);
+        if (!raw) return cloneData(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
         return {
-          categories: Array.isArray(parsed.categories) ? parsed.categories : structuredClone(DEFAULT_DATA.categories),
+          categories: Array.isArray(parsed.categories) ? parsed.categories : cloneData(DEFAULT_DATA.categories),
           shoppingItems: Array.isArray(parsed.shoppingItems) ? parsed.shoppingItems : [],
           frequentItems: Array.isArray(parsed.frequentItems) ? parsed.frequentItems : []
         };
       } catch {
-        return structuredClone(DEFAULT_DATA);
+        return cloneData(DEFAULT_DATA);
       }
     }
 

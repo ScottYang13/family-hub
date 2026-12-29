@@ -7,17 +7,335 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="stylesheet" href="assets/theme.css" />
   <style>
+    * { box-sizing: border-box; }
     body {
       background: #0f172a;
       color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       padding-left: 16px;
       padding-right: 16px;
     }
-    .container { max-width: 680px; margin: 0 auto; padding-top: 24px; }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding-top: 24px;
+      padding-bottom: 24px;
+      transition: max-width 0.2s ease;
+    }
+    .container.year-open { max-width: 960px; }
     h1 { font-size: 24px; margin: 0 0 6px; }
-    .subtitle { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .subtitle { color: #94a3b8; font-size: 14px; margin: 0 0 20px; }
+
+    /* Calendar Card */
+    .calendar-card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cal-title-wrap {
+      min-width: 128px;
+      text-align: center;
+    }
+    .cal-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .cal-subtitle {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .cal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cal-btn {
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .cal-btn:hover {
+      background: rgba(56,189,248,0.14);
+      border-color: rgba(56,189,248,0.45);
+      color: #e0f2fe;
+    }
+    .cal-btn.icon-btn {
+      padding: 5px 10px;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+    .cal-btn.active {
+      background: rgba(56,189,248,0.2);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .cal-weekdays,
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 4px 0 8px;
+      font-weight: 600;
+    }
+    .cal-weekday.weekend { color: #fca5a5; }
+
+    .cal-day {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      min-height: 54px;
+      padding: 6px 2px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      color: #f1f5f9;
+      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    .cal-day:hover {
+      border-color: rgba(56,189,248,0.45);
+      background: rgba(56,189,248,0.08);
+    }
+    .cal-day.other-month {
+      opacity: 0.32;
+    }
+    .cal-day.holiday {
+      background: rgba(248, 113, 113, 0.12);
+    }
+    .cal-day.today {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .cal-day.selected {
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.65);
+    }
+    .cal-num {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .cal-day.weekend .cal-num,
+    .cal-day.holiday .cal-num {
+      color: #fca5a5;
+    }
+    .cal-day.today .cal-num {
+      color: #38bdf8;
+    }
+    .cal-sub {
+      font-size: 10px;
+      line-height: 1.1;
+      color: #94a3b8;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+    .cal-sub.holiday-label {
+      color: #f87171;
+      font-weight: 600;
+    }
+    .cal-sub.special-label {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .cal-detail {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255,255,255,0.06);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-height: 38px;
+    }
+    .detail-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .detail-tag.holiday {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fca5a5;
+    }
+    .detail-tag.special {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+    }
+
+    .cal-legend {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .legend-dot.holiday { background: #f87171; }
+    .legend-dot.special { background: #fbbf24; }
+    .legend-dot.today { background: #38bdf8; }
+
+    /* Year View */
+    .hidden { display: none !important; }
+    .year-view {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .year-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .year-title {
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 90px;
+      text-align: center;
+    }
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .mini-month {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .mini-month.current-month {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .mini-month-title {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      padding: 0 2px 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+    }
+    .mini-month-title:hover { color: #38bdf8; }
+    .mini-month-title span.jump-hint {
+      font-size: 10px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .mini-weekdays,
+    .mini-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+    .mini-wd {
+      font-size: 10px;
+      color: #64748b;
+      padding-bottom: 3px;
+    }
+    .mini-wd.weekend { color: #fca5a5; }
+    .mini-day {
+      font-size: 11px;
+      line-height: 22px;
+      height: 22px;
+      border-radius: 6px;
+      position: relative;
+      color: #cbd5e1;
+    }
+    .mini-day.empty { visibility: hidden; }
+    .mini-day.weekend { color: #fca5a5; }
+    .mini-day.holiday {
+      background: rgba(248, 113, 113, 0.2);
+      color: #fecaca;
+      font-weight: 700;
+    }
+    .mini-day.special::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    .mini-day.today {
+      outline: 1.5px solid #38bdf8;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+    .mini-holidays {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+    .mini-holidays .h-item { color: #fca5a5; }
+    .mini-holidays .s-item { color: #fcd34d; }
+
+    /* Tool Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
     .card {
       background: #1e293b;
       border: 1px solid rgba(255,255,255,0.08);
@@ -32,12 +350,57 @@
     .card .emoji { font-size: 32px; margin-bottom: 10px; }
     .card h2 { font-size: 18px; margin: 0 0 6px; }
     .card p { font-size: 13px; color: #94a3b8; margin: 0; line-height: 1.5; }
+
+    @media (max-width: 480px) {
+      .calendar-card { padding: 12px; }
+      .cal-day { min-height: 48px; padding: 5px 1px 4px; }
+      .cal-num { font-size: 14px; }
+      .cal-sub { font-size: 9.5px; }
+      .cal-header { justify-content: center; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="mainContainer">
     <h1>🏠 萬事屋</h1>
     <p class="subtitle">常用的生活工具與查詢清單</p>
+
+    <section class="calendar-card" aria-label="家庭月曆">
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button type="button" class="cal-btn icon-btn" id="prevMonthBtn" aria-label="上個月">‹</button>
+          <div class="cal-title-wrap">
+            <div class="cal-title" id="calTitle"></div>
+            <div class="cal-subtitle" id="calSubtitle"></div>
+          </div>
+          <button type="button" class="cal-btn icon-btn" id="nextMonthBtn" aria-label="下個月">›</button>
+        </div>
+        <div class="cal-actions">
+          <button type="button" class="cal-btn" id="todayBtn">今天</button>
+          <button type="button" class="cal-btn" id="toggleYearBtn">📅 展開全年度</button>
+        </div>
+      </div>
+
+      <div id="monthView">
+        <div class="cal-weekdays" id="calWeekdays"></div>
+        <div class="cal-days" id="calDays"></div>
+        <div class="cal-detail" id="calDetail"></div>
+        <div class="cal-legend">
+          <span class="legend-item"><i class="legend-dot holiday"></i>國定假日</span>
+          <span class="legend-item"><i class="legend-dot special"></i>農曆／特殊節日</span>
+          <span class="legend-item"><i class="legend-dot today"></i>今天</span>
+        </div>
+      </div>
+
+      <div id="yearView" class="year-view hidden">
+        <div class="year-header">
+          <button type="button" class="cal-btn icon-btn" id="prevYearBtn" aria-label="上一年">‹</button>
+          <div class="year-title" id="yearTitle"></div>
+          <button type="button" class="cal-btn icon-btn" id="nextYearBtn" aria-label="下一年">›</button>
+        </div>
+        <div class="year-grid" id="yearGrid"></div>
+      </div>
+    </section>
 
     <div class="grid">
       <a class="card" href="medicine.html">
@@ -58,6 +421,441 @@
     </div>
   </div>
 
+  <script>
+  (function initFamilyCalendar() {
+    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+    const LUNAR_MONTH_NAMES = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '臘月'];
+    const LUNAR_DAY_NAMES = [
+      '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+      '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+      '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+    ];
+    const CN_MONTH_MAP = {
+      '正': 1, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6,
+      '七': 7, '八': 8, '九': 9, '十': 10, '十一': 11, '冬': 11, '十二': 12, '臘': 12
+    };
+    const CN_DAY_MAP = {};
+    LUNAR_DAY_NAMES.forEach((n, i) => { if (i > 0) CN_DAY_MAP[n] = i; });
+
+    const lunarFormatter = new Intl.DateTimeFormat('zh-Hant-TW-u-ca-chinese', {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric'
+    });
+    const lunarCache = new Map();
+
+    function parseLunarMonth(raw) {
+      const str = String(raw || '').trim();
+      const isLeap = str.includes('閏') || /bis$/i.test(str);
+      const cleaned = str.replace(/閏|月|bis/gi, '').trim();
+      const num = parseInt(cleaned, 10);
+      if (!Number.isNaN(num)) return { month: num, isLeap };
+      return { month: CN_MONTH_MAP[cleaned] || 0, isLeap };
+    }
+
+    function parseLunarDay(raw) {
+      const str = String(raw || '').trim();
+      const num = parseInt(str, 10);
+      if (!Number.isNaN(num)) return num;
+      return CN_DAY_MAP[str] || 0;
+    }
+
+    function getLunarInfo(date) {
+      const key = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+      if (lunarCache.has(key)) return lunarCache.get(key);
+
+      let parts = [];
+      try {
+        parts = lunarFormatter.formatToParts(date);
+      } catch (_) {
+        const fallback = { month: 0, day: 0, isLeap: false, yearName: '', monthLabel: '', dayLabel: '' };
+        lunarCache.set(key, fallback);
+        return fallback;
+      }
+
+      const mPart = parts.find(p => p.type === 'month')?.value || '';
+      const dPart = parts.find(p => p.type === 'day')?.value || '';
+      const yName = parts.find(p => p.type === 'yearName')?.value || '';
+
+      const { month, isLeap } = parseLunarMonth(mPart);
+      const day = parseLunarDay(dPart);
+      const monthLabel = month ? (isLeap ? '閏' : '') + (LUNAR_MONTH_NAMES[month] || `${month}月`) : '';
+      const dayLabel = LUNAR_DAY_NAMES[day] || (day ? String(day) : '');
+
+      const info = { month, day, isLeap, yearName: yName, monthLabel, dayLabel };
+      lunarCache.set(key, info);
+      return info;
+    }
+
+    // 2000-2099 清明／冬至 節氣公式
+    function getQingmingDay(year) {
+      const yy = year % 100;
+      if (year >= 2000 && year <= 2099) {
+        return Math.floor(yy * 0.2422 + 4.81) - Math.floor(yy / 4);
+      }
+      return 5;
+    }
+
+    function getDongzhiDay(year) {
+      const yy = year % 100;
+      if (year >= 2000 && year <= 2099) {
+        return Math.floor(yy * 0.2422 + 21.94) - Math.floor(yy / 4);
+      }
+      return 22;
+    }
+
+    function getSecondSundayOfMay(year) {
+      const firstDay = new Date(year, 4, 1).getDay();
+      const firstSunday = firstDay === 0 ? 1 : (8 - firstDay);
+      return firstSunday + 7;
+    }
+
+    function getDayEvents(date) {
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const lunar = getLunarInfo(date);
+
+      const nextDay = new Date(y, date.getMonth(), d + 1);
+      const nextLunar = getLunarInfo(nextDay);
+      const next2Day = new Date(y, date.getMonth(), d + 2);
+      const next2Lunar = getLunarInfo(next2Day);
+
+      const events = [];
+
+      // 台灣國定假日（國曆固定）
+      if (m === 1 && d === 1) events.push({ label: '元旦', full: '元旦（開國紀念日）', type: 'holiday' });
+      if (m === 2 && d === 28) events.push({ label: '和平紀念', full: '和平紀念日', type: 'holiday' });
+      if (m === 4 && d === 4) events.push({ label: '兒童節', full: '兒童節', type: 'holiday' });
+      if (m === 4 && d === getQingmingDay(y)) events.push({ label: '清明節', full: '清明節', type: 'holiday' });
+      if (m === 5 && d === 1) events.push({ label: '勞動節', full: '勞動節', type: 'holiday' });
+      if (m === 9 && d === 28) events.push({ label: '教師節', full: '教師節', type: 'holiday' });
+      if (m === 10 && d === 10) events.push({ label: '國慶日', full: '國慶日', type: 'holiday' });
+      if (m === 10 && d === 25) events.push({ label: '光復節', full: '台灣光復節', type: 'holiday' });
+      if (m === 12 && d === 25) events.push({ label: '行憲紀念', full: '行憲紀念日', type: 'holiday' });
+
+      // 台灣國定假日（農曆）
+      if (!next2Lunar.isLeap && next2Lunar.month === 1 && next2Lunar.day === 1) {
+        events.push({ label: '小年夜', full: '小年夜', type: 'holiday' });
+      }
+      if (!nextLunar.isLeap && nextLunar.month === 1 && nextLunar.day === 1) {
+        events.push({ label: '除夕', full: '農曆除夕', type: 'holiday' });
+      }
+      if (!lunar.isLeap) {
+        if (lunar.month === 1 && lunar.day === 1) events.push({ label: '春節', full: '春節（正月初一）', type: 'holiday' });
+        if (lunar.month === 1 && lunar.day === 2) events.push({ label: '初二', full: '春節初二（回娘家）', type: 'holiday' });
+        if (lunar.month === 1 && lunar.day === 3) events.push({ label: '初三', full: '春節初三', type: 'holiday' });
+        if (lunar.month === 5 && lunar.day === 5) events.push({ label: '端午節', full: '端午節', type: 'holiday' });
+        if (lunar.month === 8 && lunar.day === 15) events.push({ label: '中秋節', full: '中秋節', type: 'holiday' });
+      }
+
+      // 農曆特殊日與常用節日
+      if (!lunar.isLeap) {
+        if (lunar.month === 1 && lunar.day === 5) events.push({ label: '迎財神', full: '初五迎財神', type: 'special' });
+        if (lunar.month === 1 && lunar.day === 9) events.push({ label: '天公生', full: '玉皇大帝誕辰（天公生）', type: 'special' });
+        if (lunar.month === 1 && lunar.day === 15) events.push({ label: '元宵節', full: '元宵節（上元節）', type: 'special' });
+        if (lunar.month === 2 && lunar.day === 2) events.push({ label: '頭牙', full: '土地公誕辰（頭牙）', type: 'special' });
+        if (lunar.month === 3 && lunar.day === 23) events.push({ label: '媽祖生', full: '媽祖誕辰', type: 'special' });
+        if (lunar.month === 7 && lunar.day === 7) events.push({ label: '七夕', full: '七夕情人節', type: 'special' });
+        if (lunar.month === 7 && lunar.day === 15) events.push({ label: '中元節', full: '中元節', type: 'special' });
+        if (lunar.month === 9 && lunar.day === 9) events.push({ label: '重陽節', full: '重陽節', type: 'special' });
+        if (lunar.month === 12 && lunar.day === 16) events.push({ label: '尾牙', full: '尾牙', type: 'special' });
+        if (lunar.month === 12 && lunar.day === 24) events.push({ label: '送神日', full: '送神日（清屯）', type: 'special' });
+      }
+      if (m === 12 && d === getDongzhiDay(y)) {
+        events.push({ label: '冬至', full: '冬至', type: 'special' });
+      }
+      if (m === 5 && d === getSecondSundayOfMay(y)) {
+        events.push({ label: '母親節', full: '母親節', type: 'special' });
+      }
+      if (m === 8 && d === 8) {
+        events.push({ label: '父親節', full: '父親節', type: 'special' });
+      }
+      if (m === 12 && d === 25) {
+        events.push({ label: '聖誕節', full: '聖誕節', type: 'special' });
+      }
+
+      const primaryHoliday = events.find(ev => ev.type === 'holiday');
+      const primarySpecial = events.find(ev => ev.type === 'special');
+
+      return {
+        lunar,
+        events,
+        isHoliday: Boolean(primaryHoliday),
+        isSpecial: Boolean(primarySpecial),
+        primaryLabel: primaryHoliday ? primaryHoliday.label : (primarySpecial ? primarySpecial.label : ''),
+        primaryType: primaryHoliday ? 'holiday' : (primarySpecial ? 'special' : '')
+      };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+    let selectedDate = new Date(today);
+    let yearViewOpen = false;
+    let yearViewYear = today.getFullYear();
+
+    const containerEl = document.getElementById('mainContainer');
+    const calTitleEl = document.getElementById('calTitle');
+    const calSubtitleEl = document.getElementById('calSubtitle');
+    const calWeekdaysEl = document.getElementById('calWeekdays');
+    const calDaysEl = document.getElementById('calDays');
+    const calDetailEl = document.getElementById('calDetail');
+    const monthViewEl = document.getElementById('monthView');
+    const yearViewEl = document.getElementById('yearView');
+    const yearTitleEl = document.getElementById('yearTitle');
+    const yearGridEl = document.getElementById('yearGrid');
+    const toggleYearBtn = document.getElementById('toggleYearBtn');
+
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function renderWeekdays() {
+      calWeekdaysEl.innerHTML = WEEKDAYS.map((w, i) =>
+        `<div class="cal-weekday${(i === 0 || i === 6) ? ' weekend' : ''}">${w}</div>`
+      ).join('');
+    }
+
+    function renderDetail(date) {
+      const info = getDayEvents(date);
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const wd = WEEKDAYS[date.getDay()];
+      const lunarText = info.lunar.monthLabel
+        ? `${info.lunar.yearName ? info.lunar.yearName + '年 ' : ''}農曆${info.lunar.monthLabel}${info.lunar.dayLabel}`
+        : '';
+
+      const tagsHtml = info.events.map(ev =>
+        `<span class="detail-tag ${ev.type}">${ev.full}</span>`
+      ).join('');
+
+      calDetailEl.innerHTML =
+        `<strong>${y}/${m}/${d}（${wd}）</strong>` +
+        (lunarText ? `<span>${lunarText}</span>` : '') +
+        tagsHtml;
+    }
+
+    function renderMonth() {
+      const firstOfMonth = new Date(viewYear, viewMonth, 1);
+      const lastOfMonth = new Date(viewYear, viewMonth + 1, 0);
+      const midMonth = new Date(viewYear, viewMonth, 15);
+      const midLunar = getLunarInfo(midMonth);
+
+      calTitleEl.textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
+      calSubtitleEl.textContent = midLunar.yearName
+        ? `${midLunar.yearName}年`
+        : '';
+
+      const startWeekday = firstOfMonth.getDay();
+      const daysInMonth = lastOfMonth.getDate();
+      const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < totalCells; i++) {
+        const cellDate = new Date(viewYear, viewMonth, 1 - startWeekday + i);
+        const inMonth = cellDate.getMonth() === viewMonth;
+        const wd = cellDate.getDay();
+        const isWeekend = wd === 0 || wd === 6;
+        const info = getDayEvents(cellDate);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        if (!inMonth) btn.classList.add('other-month');
+        if (isWeekend) btn.classList.add('weekend');
+        if (info.isHoliday) btn.classList.add('holiday');
+        if (isSameDay(cellDate, today)) btn.classList.add('today');
+        if (isSameDay(cellDate, selectedDate)) btn.classList.add('selected');
+
+        const subText = info.primaryLabel ||
+          (info.lunar.day === 1 ? info.lunar.monthLabel : info.lunar.dayLabel);
+        const subClass = info.primaryType === 'holiday'
+          ? 'cal-sub holiday-label'
+          : (info.primaryType === 'special' ? 'cal-sub special-label' : 'cal-sub');
+
+        btn.innerHTML =
+          `<span class="cal-num">${cellDate.getDate()}</span>` +
+          `<span class="${subClass}">${subText}</span>`;
+
+        btn.addEventListener('click', () => {
+          selectedDate = cellDate;
+          if (!inMonth) {
+            viewYear = cellDate.getFullYear();
+            viewMonth = cellDate.getMonth();
+          }
+          renderMonth();
+        });
+
+        frag.appendChild(btn);
+      }
+
+      calDaysEl.innerHTML = '';
+      calDaysEl.appendChild(frag);
+      renderDetail(selectedDate);
+    }
+
+    function renderYear() {
+      yearTitleEl.textContent = `${yearViewYear} 年`;
+      const frag = document.createDocumentFragment();
+
+      for (let m = 0; m < 12; m++) {
+        const box = document.createElement('div');
+        box.className = 'mini-month';
+        if (yearViewYear === today.getFullYear() && m === today.getMonth()) {
+          box.classList.add('current-month');
+        }
+
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'mini-month-title';
+        titleBtn.innerHTML = `<span>${m + 1} 月</span><span class="jump-hint">查看本月 ›</span>`;
+        titleBtn.addEventListener('click', () => {
+          viewYear = yearViewYear;
+          viewMonth = m;
+          setYearView(false);
+          renderMonth();
+        });
+        box.appendChild(titleBtn);
+
+        const wdRow = document.createElement('div');
+        wdRow.className = 'mini-weekdays';
+        wdRow.innerHTML = WEEKDAYS.map((w, i) =>
+          `<div class="mini-wd${(i === 0 || i === 6) ? ' weekend' : ''}">${w}</div>`
+        ).join('');
+        box.appendChild(wdRow);
+
+        const daysGrid = document.createElement('div');
+        daysGrid.className = 'mini-days';
+
+        const firstDay = new Date(yearViewYear, m, 1).getDay();
+        const daysInMonth = new Date(yearViewYear, m + 1, 0).getDate();
+        const monthHighlights = [];
+
+        for (let b = 0; b < firstDay; b++) {
+          const empty = document.createElement('div');
+          empty.className = 'mini-day empty';
+          daysGrid.appendChild(empty);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const cellDate = new Date(yearViewYear, m, d);
+          const wd = cellDate.getDay();
+          const info = getDayEvents(cellDate);
+          const el = document.createElement('div');
+          el.className = 'mini-day';
+          if (wd === 0 || wd === 6) el.classList.add('weekend');
+          if (info.isHoliday) el.classList.add('holiday');
+          if (info.isSpecial) el.classList.add('special');
+          if (isSameDay(cellDate, today)) el.classList.add('today');
+          el.textContent = d;
+          if (info.events.length) {
+            el.title = `${m + 1}/${d} ${info.events.map(e => e.label).join('、')}`;
+            info.events.forEach(ev => {
+              monthHighlights.push({ d, label: ev.label, type: ev.type });
+            });
+          }
+          daysGrid.appendChild(el);
+        }
+        box.appendChild(daysGrid);
+
+        if (monthHighlights.length) {
+          const hl = document.createElement('div');
+          hl.className = 'mini-holidays';
+          hl.innerHTML = monthHighlights.map(item =>
+            `<span class="${item.type === 'holiday' ? 'h-item' : 's-item'}">${item.d}日 ${item.label}</span>`
+          ).join(' · ');
+          box.appendChild(hl);
+        }
+
+        frag.appendChild(box);
+      }
+
+      yearGridEl.innerHTML = '';
+      yearGridEl.appendChild(frag);
+    }
+
+    function setYearView(open) {
+      yearViewOpen = open;
+      if (open) {
+        yearViewYear = viewYear;
+        yearViewEl.classList.remove('hidden');
+        monthViewEl.classList.add('hidden');
+        containerEl.classList.add('year-open');
+        toggleYearBtn.classList.add('active');
+        toggleYearBtn.textContent = '📅 返回當月';
+        renderYear();
+      } else {
+        yearViewEl.classList.add('hidden');
+        monthViewEl.classList.remove('hidden');
+        containerEl.classList.remove('year-open');
+        toggleYearBtn.classList.remove('active');
+        toggleYearBtn.textContent = '📅 展開全年度';
+      }
+    }
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      if (yearViewOpen) {
+        yearViewYear -= 1;
+        viewYear = yearViewYear;
+        renderYear();
+        renderMonth();
+        return;
+      }
+      viewMonth -= 1;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      renderMonth();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      if (yearViewOpen) {
+        yearViewYear += 1;
+        viewYear = yearViewYear;
+        renderYear();
+        renderMonth();
+        return;
+      }
+      viewMonth += 1;
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      renderMonth();
+    });
+
+    document.getElementById('prevYearBtn').addEventListener('click', () => {
+      yearViewYear -= 1;
+      viewYear = yearViewYear;
+      renderYear();
+      renderMonth();
+    });
+
+    document.getElementById('nextYearBtn').addEventListener('click', () => {
+      yearViewYear += 1;
+      viewYear = yearViewYear;
+      renderYear();
+      renderMonth();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      viewYear = today.getFullYear();
+      viewMonth = today.getMonth();
+      yearViewYear = viewYear;
+      selectedDate = new Date(today);
+      setYearView(false);
+      renderMonth();
+    });
+
+    toggleYearBtn.addEventListener('click', () => {
+      setYearView(!yearViewOpen);
+    });
+
+    renderWeekdays();
+    renderMonth();
+  })();
+  </script>
   <script src="assets/nav.js"></script>
 </body>
 </html>

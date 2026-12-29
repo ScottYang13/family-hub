@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我們家的小站</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <style>
+    body {
+      background: #0f172a;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding-top: 24px; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    .subtitle { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+    .card .emoji { font-size: 32px; margin-bottom: 10px; }
+    .card h2 { font-size: 18px; margin: 0 0 6px; }
+    .card p { font-size: 13px; color: #94a3b8; margin: 0; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏠 我們家的小站</h1>
+    <p class="subtitle">常用的生活工具與查詢清單</p>
+
+    <div class="grid">
+      <a class="card" href="medicine.html">
+        <div class="emoji">💊</div>
+        <h2>家庭用藥清單</h2>
+        <p>查看常備藥品、保存期限提醒與庫存紀錄</p>
+      </a>
+      <a class="card" href="movies.html">
+        <div class="emoji">🎬</div>
+        <h2>台北電影優惠</h2>
+        <p>各影城信用卡折扣、會員價與票價試算</p>
+      </a>
+    </div>
+  </div>
+
+  <script src="assets/nav.js"></script>
+</body>
+</html>

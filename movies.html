@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台北電影院優惠攻略 (2026) - 信用卡、會員與平假日折扣總整理</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/theme.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        cinema: {
+                            bg: '#090b10',
+                            card: '#131722',
+                            cardHover: '#1a2030',
+                            accent: '#f59e0b', // 金黃色 (類似奧斯卡/電影票根質感)
+                            crimson: '#e11d48', // 電影院絨布紅
+                            border: '#232a3b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090b10;
+            color: #e2e8f0;
+            background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090b10 45%);
+            background-attachment: fixed;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090b10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #232a3b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b4763;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glass-panel {
+            background: rgba(19, 23, 34, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部標題區與提醒 -->
+    <script src="assets/nav.js"></script>
+    <header class="relative pt-10 pb-8 px-4 sm:px-6 lg:px-8 border-b border-cinema-border/60">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs sm:text-sm font-medium mb-4">
+                <i class="fa-solid fa-clapperboard"></i>
+                <span>雙北生活圈適用 · 2026 最新整理</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white mb-4">
+                台北電影院<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-rose-500">優惠攻略</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-400 max-w-3xl mx-auto leading-relaxed">
+                信用卡 · 會員制度 · 平假日折扣總整理<br class="sm:hidden">
+                <span class="inline-block mt-1 sm:mt-0 text-amber-300/90">
+                    <i class="fa-solid fa-circle-info mr-1"></i>跨入 2027 年初各銀行可能微調門檻或續約，購票前請留意
+                </span>
+            </p>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- 互動式篩選與搜尋工具列 -->
+        <section class="glass-panel rounded-2xl p-4 sm:p-6 shadow-xl sticky top-2 z-30">
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+                <!-- 關鍵字搜尋 -->
+                <div class="relative flex-grow max-w-xl">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="搜尋影城、銀行、卡別或地區（如：樹林、板橋、西門、星展、台新...）" 
+                        class="w-full pl-11 pr-10 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition-all"
+                    >
+                    <button id="clearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- 時段切換篩選 -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+                    <span class="text-xs text-slate-400 whitespace-nowrap mr-1"><i class="fa-regular fa-clock mr-1"></i>時段：</span>
+                    <button data-time="all" class="time-btn active px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20">
+                        全部時段
+                    </button>
+                    <button data-time="weekday" class="time-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">
+                        平日 (週一～四)
+                    </button>
+                    <button data-time="weekend" class="time-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">
+                        週末假日 (週五～日)
+                    </button>
+                    <button data-time="anytime" class="time-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-slate-800 text-slate-300 hover:bg-slate-700">
+                        無門檻/天天適用
+                    </button>
+                </div>
+            </div>
+
+            <!-- 影城分頁標籤 -->
+            <div class="mt-4 pt-4 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button data-tab="all" class="tab-btn active px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-rose-600 text-white shadow-lg shadow-rose-600/25">
+                    全部影城
+                </button>
+                <button data-tab="vieshow" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+                    威秀影城
+                </button>
+                <button data-tab="ambassador" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+                    國賓影城
+                </button>
+                <button data-tab="showtime" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+                    秀泰影城
+                </button>
+                <button data-tab="shinkong" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+                    新光影城
+                </button>
+                <button data-tab="miramar" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700">
+                    美麗華大直
+                </button>
+                <button data-tab="universal" class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
+                    <i class="fa-solid fa-bolt mr-1"></i>通用高回饋卡
+                </button>
+            </div>
+        </section>
+
+        <!-- 搜尋結果數量提示 -->
+        <div id="resultCount" class="text-xs text-slate-400 px-1 hidden">
+            顯示 <span id="visibleCount" class="text-amber-400 font-bold">0</span> 個符合條件的影城/方案區塊
+        </div>
+
+        <!-- 核心影城優惠卡片區 -->
+        <div id="cinemasContainer" class="space-y-8">
+            <!-- JavaScript 動態渲染影城卡片 -->
+        </div>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="noResults" class="hidden text-center py-16 glass-panel rounded-2xl">
+            <i class="fa-solid fa-ticket-simple text-4xl text-slate-600 mb-3"></i>
+            <p class="text-slate-300 font-medium text-lg">找不到符合條件的優惠方案</p>
+            <p class="text-slate-500 text-sm mt-1">請試著清除關鍵字或切換其他時段、影城標籤</p>
+            <button id="resetAllFilters" class="mt-4 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors">
+                重設所有篩選條件
+            </button>
+        </div>
+
+        <!-- 互動小工具：簡易票價折扣試算器 -->
+        <section id="calculator" class="glass-panel rounded-2xl p-6 sm:p-8 border border-amber-500/20 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-white">電影票價折扣試算器</h2>
+                    <p class="text-xs text-slate-400">快速計算刷卡打折後的實際花費與省下的金額</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- 輸入控制區 -->
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="calcPrice" class="block text-xs font-medium text-slate-400 mb-2">單張全票原價 (NT$)</label>
+                        <input type="number" id="calcPrice" value="360" min="100" max="2000" step="10"
+                            class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white font-bold focus:outline-none focus:border-amber-500 transition-colors">
+                        <div class="flex gap-1.5 mt-2">
+                            <button type="button" onclick="setPrice(320)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">320</button>
+                            <button type="button" onclick="setPrice(360)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">360</button>
+                            <button type="button" onclick="setPrice(400)" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">400</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="calcQty" class="block text-xs font-medium text-slate-400 mb-2">購買張數</label>
+                        <select id="calcQty" class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white font-bold focus:outline-none focus:border-amber-500 transition-colors">
+                            <option value="1">1 張</option>
+                            <option value="2" selected>2 張</option>
+                            <option value="3">3 張</option>
+                            <option value="4">4 張</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="calcDiscount" class="block text-xs font-medium text-slate-400 mb-2">優惠折扣</label>
+                        <select id="calcDiscount" class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white font-bold focus:outline-none focus:border-amber-500 transition-colors">
+                            <option value="0.5">50% 回饋 (約5折)</option>
+                            <option value="0.6" selected>6 折 (威秀/秀泰/新光/美麗華)</option>
+                            <option value="0.65">65 折 (國賓聯邦)</option>
+                            <option value="0.66">66 折 (新光台中銀)</option>
+                            <option value="0.7">7 折 (威秀台新/國賓台新)</option>
+                            <option value="0.75">75 折 (IMAX/巨幕)</option>
+                            <option value="0.8">8 折 (秀泰假日/特殊廳)</option>
+                            <option value="0.83">83 折 (威秀/美麗華假日)</option>
+                            <option value="0.85">85 折 (假日指定卡別)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 計算結果顯示區 -->
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-5 grid grid-cols-3 gap-2 text-center">
+                    <div>
+                        <p class="text-[11px] text-slate-400 mb-1">單張優惠價</p>
+                        <p id="resPerTicket" class="text-xl sm:text-2xl font-black text-white">NT$216</p>
+                    </div>
+                    <div class="border-x border-slate-800 px-1">
+                        <p class="text-[11px] text-slate-400 mb-1">總計金額</p>
+                        <p id="resTotal" class="text-xl sm:text-2xl font-black text-amber-400">NT$432</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-400 mb-1">現省金額</p>
+                        <p id="resSaved" class="text-xl sm:text-2xl font-black text-emerald-400">NT$288</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 底部快速挑選指南 -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-compass text-amber-400"></i>
+                快速挑選指南
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 平日 -->
+                <div class="bg-cinema-card border border-cinema-border rounded-2xl p-5 hover:border-amber-500/40 transition-colors">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 text-xs font-bold mb-3">
+                        <i class="fa-solid fa-calendar-week"></i> 平日看電影 (週一～四)
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        刷 <span class="text-white font-bold">星展卡</span>（威秀 6 折）、<span class="text-white font-bold">台新卡</span>（威秀 7 折 / 新光 6 折）、<span class="text-white font-bold">中信秀泰聯名卡</span>（秀泰 6 折）或 <span class="text-white font-bold">土銀 JCB</span>（美麗華 6 折）最划算。
+                    </p>
+                </div>
+                <!-- 週末 -->
+                <div class="bg-cinema-card border border-cinema-border rounded-2xl p-5 hover:border-rose-500/40 transition-colors">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold mb-3">
+                        <i class="fa-solid fa-champagne-glasses"></i> 週末假日 (週五～日)
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        優先用 <span class="text-white font-bold">凱基魔 FUN 卡</span>（50% 回饋，約等於半價）、<span class="text-white font-bold">聯邦卡</span>（國賓憑 $499 簽單天天 65 折）或 <span class="text-white font-bold">台新卡</span>（國賓憑 $999 簽單週末 7 折）。
+                    </p>
+                </div>
+                <!-- 懶人無新卡 -->
+                <div class="bg-cinema-card border border-cinema-border rounded-2xl p-5 hover:border-emerald-500/40 transition-colors">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold mb-3">
+                        <i class="fa-solid fa-mobile-screen-button"></i> 懶人 / 沒帶實體卡
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        直接免費下載 <span class="text-white font-bold">「國賓」</span> 或 <span class="text-white font-bold">「威秀」APP</span> 加入會員，儲值後用手機扣款就能省 NT$50～110，還能直接在手機上線上選位免排隊。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-cinema-border/60 py-6 mt-8 bg-slate-950/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 space-y-1">
+            <p>資料整理基準：2026 年底（雙北地區各大連鎖影城）。實際票價、活動門檻與信用卡優惠請以各影城現場及發卡銀行最新公告為準。</p>
+            <p>台北電影院優惠攻略 · 專為電影迷設計的互動查詢工具</p>
+        </div>
+    </footer>
+
+    <script>
+        // 完整資料結構
+        const cinemaData = [
+            {
+                id: 'vieshow',
+                name: '威秀影城',
+                locations: '信義、松仁 MUVIE、京站、西門、板橋大遠百、新店裕隆城、中和環球',
+                icon: 'fa-film',
+                themeColor: 'from-rose-600 to-orange-500',
+                badgeColor: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+                deals: [
+                    {
+                        title: '星展饗樂生活卡',
+                        category: '信用卡',
+                        highlight: '平日 6 折 / 假日 83 折',
+                        times: ['weekday', 'weekend'],
+                        details: '週一～四 2D/3D/TITAN 享 6 折（每日限 2 張）、IMAX 75 折；週五～日及國定假日不分廳型 83 折（每日限 4 張）。',
+                        extra: '餐飲優惠：小爆＋中可 NT$49',
+                        tags: ['星展', '饗樂', '平日', '週末', '假日', 'IMAX', 'TITAN', '爆米花', '信義', '松仁', '京站', '西門', '板橋', '新店', '中和']
+                    },
+                    {
+                        title: '星展其他指定卡別',
+                        category: '信用卡',
+                        highlight: '平日 6 折 / 假日 85 折',
+                        times: ['weekday', 'weekend'],
+                        details: '週一～四 2D/TITAN 6 折、3D/IMAX 8 折；週五～日及假日全廳 85 折。',
+                        extra: '',
+                        tags: ['星展', '平日', '週末', '假日', 'IMAX', 'TITAN']
+                    },
+                    {
+                        title: '台新銀行信用卡（含 Richart 卡/簽帳金融卡）',
+                        category: '信用卡',
+                        highlight: '平日 7 折',
+                        times: ['weekday'],
+                        details: '週一～四 2D 全票 7 折（每日限 4 張）。限刷實體卡，不適用行動支付。',
+                        extra: '餐飲優惠：天天小爆＋中可 NT$80',
+                        tags: ['台新', 'Richart', '金融卡', '平日', '實體卡', '爆米花']
+                    },
+                    {
+                        title: '中信 Global Mall 聯名卡',
+                        category: '信用卡',
+                        highlight: '中和環球 7 折',
+                        times: ['weekday'],
+                        details: '限「中和環球威秀」現場購票，週一～四 2D 全票 7 折（每日限 2 張）。',
+                        extra: '',
+                        tags: ['中信', 'Global Mall', '中和', '環球', '平日', '現場']
+                    },
+                    {
+                        title: 'iShow 會員',
+                        category: '會員制度',
+                        highlight: '省約 NT$50～110',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '免費註冊，須「儲值並全額扣款」才享會員價（台北信義/京站全票約 NT$360～380，會員價約 NT$290～310）及餐飲 85 折；未儲值僅集點與 HAPPY GO 折抵（4 點折 1 元）。',
+                        extra: '早場票補充：每日中午 12:00 前早場票省約 NT$50～70',
+                        tags: ['iShow', '會員', '儲值', 'HAPPY GO', '早場', '餐飲', '無門檻']
+                    }
+                ]
+            },
+            {
+                id: 'ambassador',
+                name: '國賓影城 / 國賓大戲院',
+                locations: '長春、西門大戲院、新莊晶冠、林口昕境、淡水禮萊',
+                icon: 'fa-crown',
+                themeColor: 'from-amber-500 to-yellow-600',
+                badgeColor: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                deals: [
+                    {
+                        title: '聯邦銀行信用卡',
+                        category: '信用卡',
+                        highlight: '天天 65 折起',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '平假日不限時段，憑當月或上月單筆 NT$499 以上實體簽單，天天 2D 全票 65 折起（每日限 2 張）；無簽單享現場優待票價（每日限 4 張）。',
+                        extra: '門檻提醒：享 65 折需實體簽單',
+                        tags: ['聯邦', '簽單', '499', '天天', '平日', '週末', '假日', '長春', '西門', '新莊', '林口', '淡水']
+                    },
+                    {
+                        title: '台新銀行信用卡',
+                        category: '信用卡',
+                        highlight: '週末 7 折起',
+                        times: ['weekend'],
+                        details: '週五～日憑當月或上月單筆 NT$999 以上同卡號實體簽單，享一般 2D 全票 7 折起（每日限 2 張）。',
+                        extra: '門檻提醒：限同卡號 NT$999 簽單',
+                        tags: ['台新', '簽單', '999', '週末', '假日']
+                    },
+                    {
+                        title: '第一 / 華南等銀行白金卡以上',
+                        category: '信用卡',
+                        highlight: '平假日 7 折起',
+                        times: ['weekday', 'weekend', 'anytime'],
+                        details: '部分卡別使用 Apple Pay / Google Pay 行動支付購票，平假日全票 7 折起。',
+                        extra: '支援行動支付',
+                        tags: ['第一', '華南', '白金卡', 'Apple Pay', 'Google Pay', '行動支付', '平日', '週末']
+                    },
+                    {
+                        title: '國賓一般會員（免費）',
+                        category: '會員制度',
+                        highlight: '省約 NT$50～80',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '透過「國賓看電影 APP」儲值扣款享會員價（例如西門國賓全票 NT$320、會員價 NT$270），餐飲單點 85 折。',
+                        extra: '',
+                        tags: ['會員', 'APP', '儲值', '西門', '餐飲', '無門檻']
+                    },
+                    {
+                        title: '國賓訂閱會員（年費 NT$600）',
+                        category: '會員制度',
+                        highlight: '再省 NT$10～30',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '票價比一般會員再省 NT$10～30（西門國賓 NT$250），網路訂票免收手續費、爆米花/飲料 5 折。',
+                        extra: '適合重度影迷，含餐飲 5 折',
+                        tags: ['會員', '訂閱', '免手續費', '爆米花', '飲料', '5折']
+                    }
+                ]
+            },
+            {
+                id: 'showtime',
+                name: '秀泰影城',
+                locations: '大巨蛋、欣欣、今日、東南亞、樹林、板橋、土城',
+                icon: 'fa-masks-theater',
+                themeColor: 'from-sky-500 to-blue-600',
+                badgeColor: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+                deals: [
+                    {
+                        title: '中信秀泰聯名卡',
+                        category: '信用卡',
+                        highlight: '平日 6 折 / 假日 8 折',
+                        times: ['weekday', 'weekend'],
+                        details: '週一～四現場刷實體卡，一般 2D 6 折、巨幕/特殊廳 75 折（每日限 2 張）；週五～日及假日或網路訂票一律 8 折（每日限 4 張）。',
+                        extra: '餐飲優惠：中爆＋大杯飲料 NT$100',
+                        tags: ['中信', '秀泰', '聯名卡', '平日', '週末', '假日', '巨幕', '實體卡', '爆米花', '大巨蛋', '欣欣', '今日', '東南亞', '樹林', '板橋', '土城']
+                    },
+                    {
+                        title: '中信遠東 SOGO 聯名卡',
+                        category: '信用卡',
+                        highlight: '全票 85 折',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '於指定秀泰據點購票享全票 85 折優惠。',
+                        extra: '',
+                        tags: ['中信', 'SOGO', '聯名卡']
+                    },
+                    {
+                        title: '會員與各據點票價說明',
+                        category: '會員/票價',
+                        highlight: '全票 NT$330～400',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '無儲值會員制，一般消費集秀泰點數。大巨蛋秀泰 2D 全票 NT$400（早場 NT$340）；欣欣/樹林/土城等 2D 全票 NT$330（早場約 NT$270～280）。',
+                        extra: '',
+                        tags: ['會員', '點數', '早場', '大巨蛋', '欣欣', '樹林', '土城', '無門檻']
+                    }
+                ]
+            },
+            {
+                id: 'shinkong',
+                name: '新光影城',
+                locations: '台北天母、台北獅子林、桃園青埔',
+                icon: 'fa-star',
+                themeColor: 'from-purple-500 to-indigo-600',
+                badgeColor: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+                deals: [
+                    {
+                        title: '台新銀行信用卡（含簽帳金融卡）',
+                        category: '信用卡',
+                        highlight: '平日 6 折',
+                        times: ['weekday', 'weekend'],
+                        details: '週一～四一般 2D 6 折（MX4D/Dolby Cinema 8 折、3D/LUXE/ATMOS 86 折）；週五～日及假日享全日早場/夜貓價（限 4 張，限刷實體卡）。',
+                        extra: '限刷實體卡',
+                        tags: ['台新', '金融卡', '平日', '週末', '假日', 'MX4D', 'Dolby', 'LUXE', 'ATMOS', '實體卡', '天母', '獅子林', '青埔']
+                    },
+                    {
+                        title: '台中銀行信用卡',
+                        category: '信用卡',
+                        highlight: '天天 66 折',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '天天 2D 全票 66 折（一般卡每日限 2 張，世界卡每日限 4 張）。',
+                        extra: '無平假日限制',
+                        tags: ['台中銀', '天天', '平日', '週末', '假日', '世界卡', '無門檻']
+                    },
+                    {
+                        title: '新光影城 APP 會員（免費）',
+                        category: '會員制度',
+                        highlight: '會員價＋餐飲 85 折',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '線上訂票享會員優惠價及餐飲 85 折起（每張需手續費 NT$20）。',
+                        extra: '',
+                        tags: ['會員', 'APP', '線上訂票', '餐飲']
+                    },
+                    {
+                        title: '新光三越貴賓卡 / 夜貓場',
+                        category: '其他優惠',
+                        highlight: '省 NT$20～50',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '新光三越貴賓卡現場 2D 優惠價省 NT$50（獅子林 NT$270、天母 NT$320）。另午夜 12:00 後「夜貓場」票價比照早場與優待票（省 NT$20）。',
+                        extra: '',
+                        tags: ['新光三越', '貴賓卡', '獅子林', '天母', '夜貓場', '早場']
+                    }
+                ]
+            },
+            {
+                id: 'miramar',
+                name: '美麗華大直影城',
+                locations: '大直美麗華百樂園',
+                icon: 'fa-dharmachakra',
+                themeColor: 'from-emerald-500 to-teal-600',
+                badgeColor: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+                deals: [
+                    {
+                        title: '土地銀行 JCB 信用卡',
+                        category: '信用卡',
+                        highlight: '平日 6 折 / 假日 83 折',
+                        times: ['weekday', 'weekend'],
+                        details: '限現場刷實體卡，週一～四 2D 6 折、IMAX/杜比 8 折；週五～日及假日 2D 83 折、IMAX/杜比 85 折。',
+                        extra: '限現場刷實體卡',
+                        tags: ['土銀', '土地銀行', 'JCB', '平日', '週末', '假日', 'IMAX', '杜比', '實體卡', '大直']
+                    },
+                    {
+                        title: '永豐美麗華聯名卡',
+                        category: '信用卡',
+                        highlight: '滿額刷卡金回饋',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '採滿額回饋制：當月館外消費滿額，次月刷卡購票享刷卡金回饋。',
+                        extra: '',
+                        tags: ['永豐', '美麗華', '聯名卡', '回饋', '大直']
+                    }
+                ]
+            },
+            {
+                id: 'universal',
+                name: '不限影城「無腦高回饋」通用信用卡',
+                locations: '線上訂票 / 週末看電影免湊簽單首選',
+                icon: 'fa-bolt',
+                themeColor: 'from-amber-400 to-rose-500',
+                badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+                deals: [
+                    {
+                        title: '凱基銀行 魔 FUN 悠遊御璽卡',
+                        category: '高回饋神卡',
+                        highlight: '天天 50% 回饋',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '天天 50% 現金點回饋（單日上限 250 點、每期帳單上限 500 點）。平假日線上刷卡購票都適用！',
+                        extra: '週末看電影最推薦',
+                        tags: ['凱基', '魔FUN', '50%', '回饋', '天天', '無門檻', '線上訂票', '週末', '平日']
+                    },
+                    {
+                        title: '上海商銀 小小兵回饋卡',
+                        category: '高回饋神卡',
+                        highlight: '最高 12% 回饋',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '指定六大影城（威秀、秀泰、新光、國賓、in89、喜樂時代）最高 12% 現金回饋（每期上限 NT$200，需設定帳戶自動扣繳）。',
+                        extra: '涵蓋六大連鎖影城',
+                        tags: ['上海', '小小兵', '12%', '回饋', '威秀', '秀泰', '新光', '國賓', 'in89', '喜樂時代']
+                    },
+                    {
+                        title: '滙豐銀行 Live+ 現金回饋卡',
+                        category: '高回饋神卡',
+                        highlight: '最高 4.88% 回饋',
+                        times: ['anytime', 'weekday', 'weekend'],
+                        details: '指定影城通路消費最高享 4.88% 現金積點回饋。',
+                        extra: '',
+                        tags: ['滙豐', 'Live+', '4.88%', '回饋', '現金積點']
+                    }
+                ]
+            }
+        ];
+
+        // 狀態管理
+        let currentTab = 'all';
+        let currentTime = 'all';
+        let currentSearch = '';
+
+        // 渲染影城卡片
+        function renderCinemas() {
+            const container = document.getElementById('cinemasContainer');
+            const noResults = document.getElementById('noResults');
+            const resultCount = document.getElementById('resultCount');
+            const visibleCountEl = document.getElementById('visibleCount');
+
+            container.innerHTML = '';
+            let totalVisibleSections = 0;
+
+            cinemaData.forEach(cinema => {
+                // 影城分頁篩選
+                if (currentTab !== 'all' && cinema.id !== currentTab) return;
+
+                // 篩選該影城底下的優惠項目
+                const filteredDeals = cinema.deals.filter(deal => {
+                    // 時段篩選
+                    const matchTime = currentTime === 'all' || deal.times.includes(currentTime);
+                    
+                    // 關鍵字搜尋
+                    const keyword = currentSearch.trim().toLowerCase();
+                    if (!keyword) return matchTime;
+
+                    const searchableText = [
+                        cinema.name,
+                        cinema.locations,
+                        deal.title,
+                        deal.category,
+                        deal.highlight,
+                        deal.details,
+                        deal.extra,
+                        ...(deal.tags || [])
+                    ].join(' ').toLowerCase();
+
+                    return matchTime && searchableText.includes(keyword);
+                });
+
+                if (filteredDeals.length === 0) return;
+
+                totalVisibleSections++;
+
+                // 建立影城區塊 HTML
+                const section = document.createElement('section');
+                section.className = 'bg-cinema-card border border-cinema-border rounded-2xl overflow-hidden shadow-lg transition-all';
+
+                const dealsHTML = filteredDeals.map(deal => `
+                    <div class="bg-slate-900/70 border border-slate-800 hover:border-slate-600 rounded-xl p-4 sm:p-5 flex flex-col justify-between transition-all hover:bg-slate-800/50">
+                        <div>
+                            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+                                    ${deal.category}
+                                </span>
+                                <span class="text-xs font-black px-2.5 py-1 rounded-lg border ${cinema.badgeColor}">
+                                    ${deal.highlight}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-bold text-white mb-2 leading-snug">${deal.title}</h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">${deal.details}</p>
+                        </div>
+                        ${deal.extra ? `
+                            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-2 text-xs text-amber-300/90 font-medium">
+                                <i class="fa-solid fa-sparkles"></i>
+                                <span>${deal.extra}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+
+                section.innerHTML = `
+                    <div class="p-5 sm:p-6 border-b border-cinema-border/80 bg-gradient-to-r ${cinema.themeColor} bg-opacity-10 relative">
+                        <div class="absolute inset-0 bg-slate-950/75"></div>
+                        <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${cinema.themeColor} flex items-center justify-center text-white shadow-lg">
+                                    <i class="fa-solid ${cinema.icon}"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-black text-white">${cinema.name}</h2>
+                                    <p class="text-xs text-slate-300 mt-0.5 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-location-dot text-rose-400"></i>
+                                        <span>${cinema.locations}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-slate-400 self-start sm:self-center">
+                                共 ${filteredDeals.length} 項方案
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${dealsHTML}
+                    </div>
+                `;
+
+                container.appendChild(section);
+            });
+
+            // 顯示/隱藏無結果提示
+            if (totalVisibleSections === 0) {
+                noResults.classList.remove('hidden');
+                resultCount.classList.add('hidden');
+            } else {
+                noResults.classList.add('hidden');
+                resultCount.classList.remove('hidden');
+                visibleCountEl.textContent = totalVisibleSections;
+            }
+        }
+
+        // 綁定分頁標籤事件
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-rose-600', 'text-white', 'shadow-lg', 'shadow-rose-600/25');
+                    if (b.dataset.tab === 'universal') {
+                        b.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25';
+                    } else {
+                        b.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700';
+                    }
+                });
+                btn.className = 'tab-btn active px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-rose-600 text-white shadow-lg shadow-rose-600/25';
+                currentTab = btn.dataset.tab;
+                renderCinemas();
+            });
+        });
+
+        // 綁定時段按鈕事件
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.time-btn').forEach(b => {
+                    b.className = 'time-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-slate-800 text-slate-300 hover:bg-slate-700';
+                });
+                btn.className = 'time-btn active px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20';
+                currentTime = btn.dataset.time;
+                renderCinemas();
+            });
+        });
+
+        // 綁定搜尋框事件
+        const searchInput = document.getElementById('searchInput');
+        const clearSearch = document.getElementById('clearSearch');
+
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            clearSearch.classList.toggle('hidden', !currentSearch);
+            renderCinemas();
+        });
+
+        clearSearch.addEventListener('click', () => {
+            searchInput.value = '';
+            currentSearch = '';
+            clearSearch.classList.add('hidden');
+            renderCinemas();
+            searchInput.focus();
+        });
+
+        // 重設所有篩選
+        document.getElementById('resetAllFilters').addEventListener('click', () => {
+            searchInput.value = '';
+            currentSearch = '';
+            clearSearch.classList.add('hidden');
+            document.querySelector('.tab-btn[data-tab="all"]').click();
+            document.querySelector('.time-btn[data-time="all"]').click();
+        });
+
+        // 試算器邏輯
+        const calcPrice = document.getElementById('calcPrice');
+        const calcQty = document.getElementById('calcQty');
+        const calcDiscount = document.getElementById('calcDiscount');
+        const resPerTicket = document.getElementById('resPerTicket');
+        const resTotal = document.getElementById('resTotal');
+        const resSaved = document.getElementById('resSaved');
+
+        function setPrice(val) {
+            calcPrice.value = val;
+            calculate();
+        }
+
+        function calculate() {
+            const price = parseFloat(calcPrice.value) || 0;
+            const qty = parseInt(calcQty.value) || 1;
+            const discount = parseFloat(calcDiscount.value) || 1;
+
+            const perTicket = Math.round(price * discount);
+            const total = perTicket * qty;
+            const saved = (price * qty) - total;
+
+            resPerTicket.textContent = `NT$${perTicket.toLocaleString()}`;
+            resTotal.textContent = `NT$${total.toLocaleString()}`;
+            resSaved.textContent = `NT$${saved.toLocaleString()}`;
+        }
+
+        calcPrice.addEventListener('input', calculate);
+        calcQty.addEventListener('change', calculate);
+        calcDiscount.addEventListener('change', calculate);
+
+        // 初始化執行
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCinemas();
+            calculate();
+        });
+    </script>
+</body>
+</html>

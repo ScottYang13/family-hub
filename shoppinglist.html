@@ -2,8 +2,18 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>生活採購清單｜日系極簡無印風</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>生活採購清單｜Family Hub</title>
+
+  <!-- iPhone 加入主畫面設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="採購清單" />
+  <meta name="theme-color" content="#F7F5F0" />
+
+  <!-- 若要套用 family-hub 共用樣式，可取消下方註解 -->
+  <!-- <link rel="stylesheet" href="assets/theme.css" /> -->
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans TC -->
@@ -43,7 +53,6 @@
       color: #33302B;
       -webkit-tap-highlight-color: transparent;
     }
-    /* 隱藏橫向捲軸但保留滑動功能 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -51,7 +60,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* 備註平滑展開/收合過渡 */
     .note-panel {
       display: grid;
       grid-template-rows: 0fr;
@@ -65,7 +73,6 @@
     .note-inner {
       overflow: hidden;
     }
-    /* Toast 提示動畫 */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translate(-50%, 16px); }
       to { opacity: 1; transform: translate(-50%, 0); }
@@ -84,10 +91,27 @@
 </head>
 <body class="font-sans antialiased min-h-screen pb-12 selection:bg-muji-sageLight selection:text-muji-text">
 
-  <!-- 頂部固定導覽列 -->
+  <!-- family-hub 共用導覽列（若已改由 assets/nav.js 自動注入，可移除此 nav 區塊並改引入 nav.js） -->
+  <nav aria-label="Family Hub 導覽" class="bg-muji-surface/90 border-b border-muji-border/80">
+    <div class="max-w-3xl mx-auto px-4 h-11 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-muji-muted hover:text-muji-text whitespace-nowrap transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Family Hub</span>
+      </a>
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <a href="index.html" class="px-2.5 py-1 rounded-lg text-xs text-muji-muted hover:text-muji-text hover:bg-muji-subtle whitespace-nowrap transition-colors">首頁</a>
+        <a href="movies.html" class="px-2.5 py-1 rounded-lg text-xs text-muji-muted hover:text-muji-text hover:bg-muji-subtle whitespace-nowrap transition-colors">電影</a>
+        <a href="medicine.html" class="px-2.5 py-1 rounded-lg text-xs text-muji-muted hover:text-muji-text hover:bg-muji-subtle whitespace-nowrap transition-colors">藥箱</a>
+        <a href="shopping.html" aria-current="page" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-muji-sageLight text-muji-sageDark whitespace-nowrap">採購</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 頂部固定操作列 -->
   <header class="sticky top-0 z-30 bg-muji-bg/95 backdrop-blur-md border-b border-muji-border">
-    <div class="max-w-3xl mx-auto px-4 pt-4 pb-3">
-      <!-- 標題與右側操作按鈕 -->
+    <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-lg sm:text-xl font-medium tracking-wide text-muji-text flex items-center gap-2">
@@ -100,7 +124,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- 若有已勾選項目，顯示清除已勾選按鈕 -->
           <button
             id="clearCheckedHeaderBtn"
             type="button"
@@ -113,7 +136,6 @@
             <span>清除已勾選</span>
           </button>
 
-          <!-- 管理分類按鈕 -->
           <button
             type="button"
             onclick="openCategoryModal()"
@@ -126,7 +148,6 @@
             <span class="hidden sm:inline">管理分類</span>
           </button>
 
-          <!-- 新增項目按鈕 -->
           <button
             type="button"
             onclick="openItemModal()"
@@ -141,7 +162,7 @@
       </div>
 
       <!-- 分頁切換：待採購清單 / 常買清單 -->
-      <div class="mt-4 flex p-1 rounded-xl bg-muji-subtle border border-muji-border/70">
+      <div class="mt-3.5 flex p-1 rounded-xl bg-muji-subtle border border-muji-border/70">
         <button
           id="tabShopping"
           type="button"
@@ -165,12 +186,9 @@
 
   <!-- 主內容區 -->
   <main class="max-w-3xl mx-auto px-4 pt-4">
-
     <!-- 【分頁 1】待採購清單 -->
     <section id="shoppingView" class="space-y-4">
-      <!-- 雙重篩選列 -->
       <div class="bg-muji-surface border border-muji-border rounded-2xl p-3.5 space-y-3 shadow-[0_1px_2px_rgba(51,48,43,0.03)]">
-        <!-- 購買通路篩選 -->
         <div>
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-muji-muted tracking-wide">購買通路</span>
@@ -183,26 +201,18 @@
               重置篩選
             </button>
           </div>
-          <div id="storeFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            <!-- 由 JS 動態渲染 -->
-          </div>
+          <div id="storeFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
 
         <div class="border-t border-muji-border/60"></div>
 
-        <!-- 商品類型篩選（動態連動分類排序） -->
         <div>
           <span class="block text-xs font-medium text-muji-muted tracking-wide mb-2">商品類型</span>
-          <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-            <!-- 由 JS 動態渲染 -->
-          </div>
+          <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
       </div>
 
-      <!-- 主清單區（依分類分組卡片） -->
-      <div id="shoppingListContainer" class="space-y-4">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="shoppingListContainer" class="space-y-4"></div>
     </section>
 
     <!-- 【分頁 2】常買清單 -->
@@ -217,11 +227,8 @@
           + 新增常買項目
         </button>
       </div>
-      <div id="frequentListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="frequentListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
-
   </main>
 
   <!-- 彈窗：新增 / 編輯項目 -->
@@ -240,7 +247,6 @@
         <input type="hidden" id="itemIdInput" />
         <input type="hidden" id="itemTargetInput" value="shopping" />
 
-        <!-- 品項名稱 -->
         <div>
           <label class="block text-xs font-medium text-muji-muted mb-1.5">品項名稱 <span class="text-muji-danger">*</span></label>
           <input
@@ -252,7 +258,6 @@
           />
         </div>
 
-        <!-- 數量與單位 -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-muji-muted mb-1.5">數量 <span class="text-muji-danger">*</span></label>
@@ -291,7 +296,6 @@
           </div>
         </div>
 
-        <!-- 類型與購買通路 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-muji-muted mb-1.5">類型 <span class="text-muji-danger">*</span></label>
@@ -299,9 +303,7 @@
               id="itemCategoryInput"
               required
               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-muji-border bg-muji-bg/40 focus:bg-white focus:outline-none focus:border-muji-sage transition-colors"
-            >
-              <!-- 由 JS 動態同步分類 -->
-            </select>
+            ></select>
           </div>
           <div>
             <label class="block text-xs font-medium text-muji-muted mb-1.5">購買通路（選填）</label>
@@ -322,7 +324,6 @@
           </div>
         </div>
 
-        <!-- 備註 -->
         <div>
           <label class="block text-xs font-medium text-muji-muted mb-1.5">備註（選填）</label>
           <textarea
@@ -333,7 +334,6 @@
           ></textarea>
         </div>
 
-        <!-- 同步加入常買清單 -->
         <label id="alsoFrequentWrapper" class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
           <input
             id="alsoFrequentCheckbox"
@@ -343,7 +343,6 @@
           <span class="text-xs text-muji-text">同時加入「常買清單」方便日後一鍵回購</span>
         </label>
 
-        <!-- 按鈕列 -->
         <div class="pt-2 flex items-center justify-end gap-2">
           <button
             type="button"
@@ -376,7 +375,6 @@
       </div>
 
       <div class="p-5 space-y-4">
-        <!-- 新增分類 -->
         <form onsubmit="handleAddCategory(event)" class="flex gap-2">
           <input
             id="newCategoryInput"
@@ -392,10 +390,7 @@
           </button>
         </form>
 
-        <!-- 現有分類清單（含排序 ↑/↓、行內修改名稱、待買數、刪除 ×） -->
-        <div id="categoryManageList" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-          <!-- 由 JS 動態渲染 -->
-        </div>
+        <div id="categoryManageList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
 
         <p class="text-[11px] text-muji-muted leading-relaxed">
           ※ 使用左側 ↑ / ↓ 調整順序，將立即同步至主清單、篩選列與下拉選單。點擊右側 × 刪除時，若分類仍有待買項目會先跳出提醒。
@@ -467,150 +462,77 @@
     </div>
   </div>
 
+  <!-- 若未來改用 assets/nav.js 統一注入導覽列，可取消下方註解 -->
+  <!-- <script src="assets/nav.js" defer></script> -->
+
   <script>
-    // =========================================
-    // 前端記憶體狀態管理 (In-Memory State)
-    // =========================================
+    const STORAGE_KEY = 'family_hub_shopping_v1';
     const PRESET_STORES = ['全聯', '家樂福', '網購', '好市多', '其他'];
 
-    let state = {
-      activeTab: 'shopping', // 'shopping' | 'frequent'
-      selectedStore: '全部',
-      selectedCategory: '全部',
-      expandedNoteIds: new Set(),
-      pendingDeleteCategoryId: null,
-
-      // 分類清單（順序即顯示順序）
+    const DEFAULT_DATA = {
       categories: [
         { id: 'cat-food', name: '生鮮食材' },
         { id: 'cat-daily', name: '日用消耗' },
         { id: 'cat-wear', name: '服飾配件' }
       ],
-
-      // 預設待採購範例資料
       shoppingItems: [
-        {
-          id: 'item-1',
-          name: '無糖豆漿',
-          qty: 1,
-          unit: '瓶',
-          categoryId: 'cat-food',
-          store: '全聯',
-          note: '統一或光泉無糖',
-          checked: false
-        },
-        {
-          id: 'item-2',
-          name: '高麗菜',
-          qty: 1,
-          unit: '顆',
-          categoryId: 'cat-food',
-          store: '全聯',
-          note: '',
-          checked: false
-        },
-        {
-          id: 'item-3',
-          name: '洗衣精',
-          qty: 1,
-          unit: '瓶',
-          categoryId: 'cat-daily',
-          store: '全聯',
-          note: '補充包也可以',
-          checked: false
-        },
-        {
-          id: 'item-4',
-          name: '衛生棉',
-          qty: 1,
-          unit: '包',
-          categoryId: 'cat-daily',
-          store: '家樂福',
-          note: '夜用加長',
-          checked: false
-        },
-        {
-          id: 'item-5',
-          name: '襪子',
-          qty: 3,
-          unit: '雙',
-          categoryId: 'cat-wear',
-          store: '網購',
-          note: '要厚底黑色',
-          checked: false
-        },
-        {
-          id: 'item-6',
-          name: '發熱衣',
-          qty: 1,
-          unit: '件',
-          categoryId: 'cat-wear',
-          store: '其他',
-          note: '',
-          checked: false
-        }
+        { id: 'item-1', name: '無糖豆漿', qty: 1, unit: '瓶', categoryId: 'cat-food', store: '全聯', note: '統一或光泉無糖', checked: false },
+        { id: 'item-2', name: '高麗菜', qty: 1, unit: '顆', categoryId: 'cat-food', store: '全聯', note: '', checked: false },
+        { id: 'item-3', name: '洗衣精', qty: 1, unit: '瓶', categoryId: 'cat-daily', store: '全聯', note: '補充包也可以', checked: false },
+        { id: 'item-4', name: '衛生棉', qty: 1, unit: '包', categoryId: 'cat-daily', store: '家樂福', note: '夜用加長', checked: false },
+        { id: 'item-5', name: '襪子', qty: 3, unit: '雙', categoryId: 'cat-wear', store: '網購', note: '要厚底黑色', checked: false },
+        { id: 'item-6', name: '發熱衣', qty: 1, unit: '件', categoryId: 'cat-wear', store: '其他', note: '', checked: false }
       ],
-
-      // 預設常買清單
       frequentItems: [
-        {
-          id: 'freq-1',
-          name: '無糖豆漿',
-          qty: 1,
-          unit: '瓶',
-          categoryId: 'cat-food',
-          store: '全聯',
-          note: '統一或光泉無糖'
-        },
-        {
-          id: 'freq-2',
-          name: '衛生棉',
-          qty: 1,
-          unit: '包',
-          categoryId: 'cat-daily',
-          store: '家樂福',
-          note: '夜用加長'
-        },
-        {
-          id: 'freq-3',
-          name: '洗衣精',
-          qty: 1,
-          unit: '瓶',
-          categoryId: 'cat-daily',
-          store: '全聯',
-          note: '補充包也可以'
-        },
-        {
-          id: 'freq-4',
-          name: '高麗菜',
-          qty: 1,
-          unit: '顆',
-          categoryId: 'cat-food',
-          store: '全聯',
-          note: ''
-        },
-        {
-          id: 'freq-5',
-          name: '青江菜',
-          qty: 2,
-          unit: '包',
-          categoryId: 'cat-food',
-          store: '全聯',
-          note: ''
-        },
-        {
-          id: 'freq-6',
-          name: '雞胸肉',
-          qty: 1,
-          unit: '盒',
-          categoryId: 'cat-food',
-          store: '好市多',
-          note: '去皮清胸肉'
-        }
+        { id: 'freq-1', name: '無糖豆漿', qty: 1, unit: '瓶', categoryId: 'cat-food', store: '全聯', note: '統一或光泉無糖' },
+        { id: 'freq-2', name: '衛生棉', qty: 1, unit: '包', categoryId: 'cat-daily', store: '家樂福', note: '夜用加長' },
+        { id: 'freq-3', name: '洗衣精', qty: 1, unit: '瓶', categoryId: 'cat-daily', store: '全聯', note: '補充包也可以' },
+        { id: 'freq-4', name: '高麗菜', qty: 1, unit: '顆', categoryId: 'cat-food', store: '全聯', note: '' },
+        { id: 'freq-5', name: '青江菜', qty: 2, unit: '包', categoryId: 'cat-food', store: '全聯', note: '' },
+        { id: 'freq-6', name: '雞胸肉', qty: 1, unit: '盒', categoryId: 'cat-food', store: '好市多', note: '去皮清胸肉' }
       ]
     };
 
-    // 工具函式
+    function loadPersistedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          categories: Array.isArray(parsed.categories) ? parsed.categories : structuredClone(DEFAULT_DATA.categories),
+          shoppingItems: Array.isArray(parsed.shoppingItems) ? parsed.shoppingItems : [],
+          frequentItems: Array.isArray(parsed.frequentItems) ? parsed.frequentItems : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    const initialData = loadPersistedData();
+
+    let state = {
+      activeTab: 'shopping',
+      selectedStore: '全部',
+      selectedCategory: '全部',
+      expandedNoteIds: new Set(),
+      pendingDeleteCategoryId: null,
+      categories: initialData.categories,
+      shoppingItems: initialData.shoppingItems,
+      frequentItems: initialData.frequentItems
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          categories: state.categories,
+          shoppingItems: state.shoppingItems,
+          frequentItems: state.frequentItems
+        }));
+      } catch (e) {
+        console.warn('無法寫入 localStorage', e);
+      }
+    }
+
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
@@ -650,9 +572,6 @@
       return ['全部', ...Array.from(storeSet)];
     }
 
-    // =========================================
-    // 畫面渲染函式
-    // =========================================
     function renderAll() {
       renderStats();
       renderFilters();
@@ -665,19 +584,11 @@
     function renderStats() {
       const pendingCount = state.shoppingItems.filter(i => !i.checked).length;
       const checkedCount = state.shoppingItems.filter(i => i.checked).length;
-
       document.getElementById('headerStats').textContent = `待採購 ${pendingCount} 項 · 已勾選 ${checkedCount} 項`;
-
-      const clearBtn = document.getElementById('clearCheckedHeaderBtn');
-      if (checkedCount > 0) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
+      document.getElementById('clearCheckedHeaderBtn').classList.toggle('hidden', checkedCount === 0);
     }
 
     function renderFilters() {
-      // 通路篩選標籤
       const stores = getAllStores();
       const storeBar = document.getElementById('storeFilterBar');
       storeBar.innerHTML = stores.map(store => {
@@ -691,13 +602,10 @@
                 ? 'bg-muji-wood text-white border-muji-wood shadow-sm'
                 : 'bg-muji-bg text-muji-muted border-muji-border hover:border-muji-wood/60 hover:text-muji-text'
             }"
-          >
-            ${escapeHtml(store)}
-          </button>
+          >${escapeHtml(store)}</button>
         `;
       }).join('');
 
-      // 分類篩選標籤（動態同步分類排序）
       const catBar = document.getElementById('categoryFilterBar');
       const allCats = [{ id: '全部', name: '全部' }, ...state.categories];
       catBar.innerHTML = allCats.map(cat => {
@@ -711,24 +619,18 @@
                 ? 'bg-muji-sage text-white border-muji-sage shadow-sm'
                 : 'bg-muji-bg text-muji-muted border-muji-border hover:border-muji-sage/60 hover:text-muji-text'
             }"
-          >
-            ${escapeHtml(cat.name)}
-          </button>
+          >${escapeHtml(cat.name)}</button>
         `;
       }).join('');
 
-      // 重置篩選按鈕
-      const resetBtn = document.getElementById('resetFiltersBtn');
-      if (state.selectedStore !== '全部' || state.selectedCategory !== '全部') {
-        resetBtn.classList.remove('hidden');
-      } else {
-        resetBtn.classList.add('hidden');
-      }
+      document.getElementById('resetFiltersBtn').classList.toggle(
+        'hidden',
+        state.selectedStore === '全部' && state.selectedCategory === '全部'
+      );
     }
 
     function renderShoppingList() {
       const container = document.getElementById('shoppingListContainer');
-
       const filteredItems = state.shoppingItems.filter(item => {
         const matchStore = state.selectedStore === '全部' || item.store === state.selectedStore;
         const matchCat = state.selectedCategory === '全部' || item.categoryId === state.selectedCategory;
@@ -764,34 +666,18 @@
         const itemsInCat = filteredItems.filter(item => item.categoryId === cat.id);
         const pendingInCat = itemsInCat.filter(i => !i.checked).length;
 
-        if (state.selectedStore !== '全部' && itemsInCat.length === 0) {
-          return '';
-        }
+        if (state.selectedStore !== '全部' && itemsInCat.length === 0) return '';
 
         const isEmptyCat = pendingInCat === 0;
-
         return `
           <div class="bg-muji-surface border border-muji-border rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(51,48,43,0.03)] transition-opacity ${isEmptyCat && itemsInCat.length === 0 ? 'opacity-70' : ''}">
-            <!-- 分類標題列 -->
             <div class="px-4 py-2.5 bg-muji-subtle/60 border-b border-muji-border/70 flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <h2 class="text-xs sm:text-sm font-medium text-muji-text tracking-wide">
-                  ${escapeHtml(cat.name)}
-                </h2>
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${pendingInCat > 0 ? 'bg-muji-sageLight text-muji-sage' : 'bg-muji-surface border border-muji-border text-muji-muted'}">
-                  (${pendingInCat})
-                </span>
+                <h2 class="text-xs sm:text-sm font-medium text-muji-text tracking-wide">${escapeHtml(cat.name)}</h2>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${pendingInCat > 0 ? 'bg-muji-sageLight text-muji-sage' : 'bg-muji-surface border border-muji-border text-muji-muted'}">(${pendingInCat})</span>
               </div>
-              <button
-                type="button"
-                onclick="openItemModal(null, false, '${escapeHtml(cat.id)}')"
-                class="text-[11px] text-muji-muted hover:text-muji-sage transition-colors"
-              >
-                + 新增項目
-              </button>
+              <button type="button" onclick="openItemModal(null, false, '${escapeHtml(cat.id)}')" class="text-[11px] text-muji-muted hover:text-muji-sage transition-colors">+ 新增項目</button>
             </div>
-
-            <!-- 項目清單 -->
             <div class="divide-y divide-muji-border/60">
               ${itemsInCat.length === 0
                 ? `<div class="px-4 py-4 text-xs text-muji-muted/80 italic">目前沒有待買項目</div>`
@@ -810,31 +696,20 @@
       return `
         <div class="transition-all duration-200 ${item.checked ? 'opacity-50 bg-muji-bg/40' : 'bg-muji-surface'}">
           <div class="px-3.5 sm:px-4 py-3 flex items-center gap-2.5 sm:gap-3">
-            <!-- 左側：大型核取方塊 -->
             <button
               type="button"
               onclick="toggleCheckItem('${escapeHtml(item.id)}')"
               aria-label="勾選完成"
               class="shrink-0 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${
-                item.checked
-                  ? 'bg-muji-sage border-muji-sage text-white'
-                  : 'border-muji-border hover:border-muji-sage bg-white'
+                item.checked ? 'bg-muji-sage border-muji-sage text-white' : 'border-muji-border hover:border-muji-sage bg-white'
               }"
             >
-              ${item.checked
-                ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
-                : ''
-              }
+              ${item.checked ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
             </button>
 
-            <!-- 中間：品項名稱 + 備註小圓點 + 通路標籤 -->
             <div class="flex-1 min-w-0">
               <div class="flex items-center flex-wrap gap-1.5">
-                <span class="text-sm sm:text-[15px] font-normal text-muji-text break-words ${item.checked ? 'line-through decoration-muji-muted/80' : ''}">
-                  ${escapeHtml(item.name)}
-                </span>
-
-                <!-- 備註小圓點（僅在有備註時顯示） -->
+                <span class="text-sm sm:text-[15px] font-normal text-muji-text break-words ${item.checked ? 'line-through decoration-muji-muted/80' : ''}">${escapeHtml(item.name)}</span>
                 ${hasNote ? `
                   <button
                     type="button"
@@ -846,73 +721,29 @@
                     <span class="w-2.5 h-2.5 rounded-full transition-transform ${isExpanded ? 'bg-muji-sage scale-110' : 'bg-muji-wood'}"></span>
                   </button>
                 ` : ''}
-
-                <!-- 通路標籤 -->
-                ${item.store ? `
-                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-muji-subtle text-muji-muted border border-muji-border/70">
-                    ${escapeHtml(item.store)}
-                  </span>
-                ` : ''}
+                ${item.store ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-muji-subtle text-muji-muted border border-muji-border/70">${escapeHtml(item.store)}</span>` : ''}
               </div>
             </div>
 
-            <!-- 右側：數量微調 + 編輯 / 刪除 -->
             <div class="flex items-center gap-1 sm:gap-2 shrink-0">
               <div class="flex items-center rounded-lg border border-muji-border bg-muji-bg/60 overflow-hidden">
-                <button
-                  type="button"
-                  onclick="adjustQty('${escapeHtml(item.id)}', -1)"
-                  aria-label="減少數量"
-                  class="w-7 h-7 flex items-center justify-center text-muji-muted hover:bg-muji-subtle hover:text-muji-text active:scale-95 transition-all text-sm"
-                >
-                  −
-                </button>
-                <span class="px-1.5 text-xs font-medium text-muji-text min-w-[2.5rem] text-center whitespace-nowrap">
-                  ${item.qty}${escapeHtml(item.unit)}
-                </span>
-                <button
-                  type="button"
-                  onclick="adjustQty('${escapeHtml(item.id)}', 1)"
-                  aria-label="增加數量"
-                  class="w-7 h-7 flex items-center justify-center text-muji-muted hover:bg-muji-subtle hover:text-muji-text active:scale-95 transition-all text-sm"
-                >
-                  +
-                </button>
+                <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', -1)" aria-label="減少數量" class="w-7 h-7 flex items-center justify-center text-muji-muted hover:bg-muji-subtle hover:text-muji-text active:scale-95 transition-all text-sm">−</button>
+                <span class="px-1.5 text-xs font-medium text-muji-text min-w-[2.5rem] text-center whitespace-nowrap">${item.qty}${escapeHtml(item.unit)}</span>
+                <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', 1)" aria-label="增加數量" class="w-7 h-7 flex items-center justify-center text-muji-muted hover:bg-muji-subtle hover:text-muji-text active:scale-95 transition-all text-sm">+</button>
               </div>
-
-              <!-- 編輯 -->
-              <button
-                type="button"
-                onclick="openItemModal('${escapeHtml(item.id)}', false)"
-                title="編輯"
-                class="p-1.5 rounded-lg text-muji-muted/80 hover:text-muji-text hover:bg-muji-subtle transition-colors"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-                </svg>
+              <button type="button" onclick="openItemModal('${escapeHtml(item.id)}', false)" title="編輯" class="p-1.5 rounded-lg text-muji-muted/80 hover:text-muji-text hover:bg-muji-subtle transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
               </button>
-
-              <!-- 刪除 -->
-              <button
-                type="button"
-                onclick="deleteShoppingItem('${escapeHtml(item.id)}')"
-                title="刪除"
-                class="p-1.5 rounded-lg text-muji-muted/80 hover:text-muji-danger hover:bg-[#FAF1F0] transition-colors"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                </svg>
+              <button type="button" onclick="deleteShoppingItem('${escapeHtml(item.id)}')" title="刪除" class="p-1.5 rounded-lg text-muji-muted/80 hover:text-muji-danger hover:bg-[#FAF1F0] transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
               </button>
             </div>
           </div>
 
-          <!-- 平滑展開的備註區塊 -->
           ${hasNote ? `
             <div class="note-panel ${isExpanded ? 'open' : ''}">
               <div class="note-inner">
-                <div class="mx-4 mb-3 pl-3 pr-3 py-2 rounded-xl bg-muji-woodLight/65 border-l-2 border-muji-wood text-xs text-muji-text leading-relaxed">
-                  ${escapeHtml(item.note)}
-                </div>
+                <div class="mx-4 mb-3 pl-3 pr-3 py-2 rounded-xl bg-muji-woodLight/65 border-l-2 border-muji-wood text-xs text-muji-text leading-relaxed">${escapeHtml(item.note)}</div>
               </div>
             </div>
           ` : ''}
@@ -926,9 +757,7 @@
         container.innerHTML = `
           <div class="col-span-full bg-muji-surface border border-muji-border rounded-2xl p-8 text-center">
             <p class="text-sm text-muji-muted">尚無常買項目</p>
-            <button type="button" onclick="openItemModal(null, true)" class="mt-3 text-xs font-medium text-muji-sage hover:underline">
-              + 新增第一個常買品項
-            </button>
+            <button type="button" onclick="openItemModal(null, true)" class="mt-3 text-xs font-medium text-muji-sage hover:underline">+ 新增第一個常買品項</button>
           </div>
         `;
         return;
@@ -940,36 +769,15 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="text-sm font-medium text-muji-text">${escapeHtml(item.name)}</h3>
-                <p class="text-xs text-muji-muted mt-0.5">
-                  預設 ${item.qty}${escapeHtml(item.unit)} · ${escapeHtml(getCategoryName(item.categoryId))}
-                  ${item.store ? ` · ${escapeHtml(item.store)}` : ''}
-                </p>
+                <p class="text-xs text-muji-muted mt-0.5">預設 ${item.qty}${escapeHtml(item.unit)} · ${escapeHtml(getCategoryName(item.categoryId))}${item.store ? ` · ${escapeHtml(item.store)}` : ''}</p>
               </div>
-              <button
-                type="button"
-                onclick="deleteFrequentItem('${escapeHtml(item.id)}')"
-                title="移除常買項目"
-                class="p-1 text-muji-muted/70 hover:text-muji-danger rounded-lg transition-colors"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
+              <button type="button" onclick="deleteFrequentItem('${escapeHtml(item.id)}')" title="移除常買項目" class="p-1 text-muji-muted/70 hover:text-muji-danger rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
-            ${item.note ? `
-              <p class="text-[11px] text-muji-muted bg-muji-bg px-2.5 py-1.5 rounded-lg border border-muji-border/60">
-                ${escapeHtml(item.note)}
-              </p>
-            ` : ''}
+            ${item.note ? `<p class="text-[11px] text-muji-muted bg-muji-bg px-2.5 py-1.5 rounded-lg border border-muji-border/60">${escapeHtml(item.note)}</p>` : ''}
           </div>
-
-          <button
-            type="button"
-            onclick="addFromFrequent('${escapeHtml(item.id)}')"
-            class="w-full py-2 text-xs font-medium rounded-xl bg-muji-sageLight text-muji-sage hover:bg-muji-sage hover:text-white transition-all flex items-center justify-center gap-1"
-          >
-            + 一鍵加入採購
-          </button>
+          <button type="button" onclick="addFromFrequent('${escapeHtml(item.id)}')" class="w-full py-2 text-xs font-medium rounded-xl bg-muji-sageLight text-muji-sage hover:bg-muji-sage hover:text-white transition-all flex items-center justify-center gap-1">+ 一鍵加入採購</button>
         </div>
       `).join('');
     }
@@ -987,75 +795,32 @@
         const pendingCount = state.shoppingItems.filter(i => i.categoryId === cat.id && !i.checked).length;
         const isFirst = index === 0;
         const isLast = index === state.categories.length - 1;
-
         return `
           <div class="flex items-center gap-2 p-2 rounded-xl bg-muji-bg/60 border border-muji-border">
-            <!-- 上移 (↑) / 下移 (↓) 排序按鈕 -->
             <div class="flex flex-col gap-0.5 shrink-0">
-              <button
-                type="button"
-                onclick="moveCategory(${index}, -1)"
-                ${isFirst ? 'disabled' : ''}
-                title="上移"
-                class="w-6 h-5 flex items-center justify-center rounded-md border border-muji-border/80 bg-white text-muji-muted hover:text-muji-text hover:bg-muji-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-              >
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-                </svg>
+              <button type="button" onclick="moveCategory(${index}, -1)" ${isFirst ? 'disabled' : ''} title="上移" class="w-6 h-5 flex items-center justify-center rounded-md border border-muji-border/80 bg-white text-muji-muted hover:text-muji-text hover:bg-muji-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
               </button>
-              <button
-                type="button"
-                onclick="moveCategory(${index}, 1)"
-                ${isLast ? 'disabled' : ''}
-                title="下移"
-                class="w-6 h-5 flex items-center justify-center rounded-md border border-muji-border/80 bg-white text-muji-muted hover:text-muji-text hover:bg-muji-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-              >
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
+              <button type="button" onclick="moveCategory(${index}, 1)" ${isLast ? 'disabled' : ''} title="下移" class="w-6 h-5 flex items-center justify-center rounded-md border border-muji-border/80 bg-white text-muji-muted hover:text-muji-text hover:bg-muji-subtle disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
               </button>
             </div>
-
-            <!-- 行內編輯分類名稱 -->
-            <input
-              type="text"
-              value="${escapeHtml(cat.name)}"
-              onchange="renameCategory('${escapeHtml(cat.id)}', this.value)"
-              class="flex-1 min-w-0 px-2.5 py-1.5 text-sm bg-white rounded-lg border border-muji-border/80 focus:outline-none focus:border-muji-sage"
-            />
-
-            <!-- 待買項目數標示 -->
-            <span class="text-[11px] text-muji-muted whitespace-nowrap px-1" title="目前待買項目數">
-              ${pendingCount > 0 ? `待買 ${pendingCount}` : '0 項'}
-            </span>
-
-            <!-- 刪除 × 按鈕 -->
-            <button
-              type="button"
-              onclick="requestDeleteCategory('${escapeHtml(cat.id)}')"
-              title="刪除分類"
-              aria-label="刪除分類"
-              class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-muji-muted hover:text-muji-danger hover:bg-[#FAF1F0] transition-colors"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+            <input type="text" value="${escapeHtml(cat.name)}" onchange="renameCategory('${escapeHtml(cat.id)}', this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 text-sm bg-white rounded-lg border border-muji-border/80 focus:outline-none focus:border-muji-sage" />
+            <span class="text-[11px] text-muji-muted whitespace-nowrap px-1" title="目前待買項目數">${pendingCount > 0 ? `待買 ${pendingCount}` : '0 項'}</span>
+            <button type="button" onclick="requestDeleteCategory('${escapeHtml(cat.id)}')" title="刪除分類" aria-label="刪除分類" class="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-muji-muted hover:text-muji-danger hover:bg-[#FAF1F0] transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
         `;
       }).join('');
     }
 
-    // =========================================
-    // 互動事件處理
-    // =========================================
     function switchTab(tab) {
       state.activeTab = tab;
       const shopTab = document.getElementById('tabShopping');
       const freqTab = document.getElementById('tabFrequent');
       const shopView = document.getElementById('shoppingView');
       const freqView = document.getElementById('frequentView');
-
       if (tab === 'shopping') {
         shopTab.className = 'flex-1 py-2 text-sm font-medium rounded-lg transition-all bg-muji-surface text-muji-text shadow-sm';
         freqTab.className = 'flex-1 py-2 text-sm font-medium rounded-lg transition-all text-muji-muted hover:text-muji-text';
@@ -1092,16 +857,14 @@
       const item = state.shoppingItems.find(i => i.id === id);
       if (!item) return;
       item.checked = !item.checked;
+      saveState();
       renderStats();
       renderShoppingList();
     }
 
     function toggleNote(id) {
-      if (state.expandedNoteIds.has(id)) {
-        state.expandedNoteIds.delete(id);
-      } else {
-        state.expandedNoteIds.add(id);
-      }
+      if (state.expandedNoteIds.has(id)) state.expandedNoteIds.delete(id);
+      else state.expandedNoteIds.add(id);
       renderShoppingList();
     }
 
@@ -1111,22 +874,22 @@
       const next = item.qty + delta;
       if (next < 1) return;
       item.qty = next;
+      saveState();
       renderShoppingList();
     }
 
     function deleteShoppingItem(id) {
       state.shoppingItems = state.shoppingItems.filter(i => i.id !== id);
       state.expandedNoteIds.delete(id);
+      saveState();
       renderAll();
       showToast('已刪除項目');
     }
 
-    // 清除已勾選
     function openClearConfirm() {
       const checkedCount = state.shoppingItems.filter(i => i.checked).length;
       if (checkedCount === 0) return;
-      document.getElementById('clearConfirmText').textContent =
-        `將移除目前 ${checkedCount} 個已畫上刪除線的項目，此操作無法復原。`;
+      document.getElementById('clearConfirmText').textContent = `將移除目前 ${checkedCount} 個已畫上刪除線的項目，此操作無法復原。`;
       const modal = document.getElementById('clearConfirmModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1141,12 +904,12 @@
     function confirmClearChecked() {
       const removed = state.shoppingItems.filter(i => i.checked).length;
       state.shoppingItems = state.shoppingItems.filter(i => !i.checked);
+      saveState();
       closeClearConfirm();
       renderAll();
       showToast(`已清除 ${removed} 個已勾選項目`);
     }
 
-    // 新增 / 編輯項目 Modal
     function openItemModal(editId = null, isFrequentTarget = false, defaultCatId = null) {
       renderCategorySelectOptions();
       const modal = document.getElementById('itemModal');
@@ -1211,26 +974,22 @@
         showToast(`已新增「${name}」至常買清單`);
       } else if (id) {
         const item = state.shoppingItems.find(i => i.id === id);
-        if (item) {
-          Object.assign(item, { name, qty, unit, categoryId, store, note });
-        }
+        if (item) Object.assign(item, { name, qty, unit, categoryId, store, note });
         showToast('已更新項目');
       } else {
         state.shoppingItems.push({ id: uid('item'), name, qty, unit, categoryId, store, note, checked: false });
         if (alsoFreq) {
           const exists = state.frequentItems.some(f => f.name === name && f.categoryId === categoryId);
-          if (!exists) {
-            state.frequentItems.push({ id: uid('freq'), name, qty, unit, categoryId, store, note });
-          }
+          if (!exists) state.frequentItems.push({ id: uid('freq'), name, qty, unit, categoryId, store, note });
         }
         showToast(`已加入「${name}」`);
       }
 
+      saveState();
       closeItemModal();
       renderAll();
     }
 
-    // 常買清單操作
     function addFromFrequent(freqId) {
       const freq = state.frequentItems.find(f => f.id === freqId);
       if (!freq) return;
@@ -1244,17 +1003,18 @@
         note: freq.note,
         checked: false
       });
+      saveState();
       renderAll();
       showToast(`已加入採購清單：${freq.name}`);
     }
 
     function deleteFrequentItem(freqId) {
       state.frequentItems = state.frequentItems.filter(f => f.id !== freqId);
+      saveState();
       renderAll();
       showToast('已從常買清單移除');
     }
 
-    // 分類管理操作
     function openCategoryModal() {
       renderCategoryManageList();
       const modal = document.getElementById('categoryModal');
@@ -1279,6 +1039,7 @@
       }
       state.categories.push({ id: uid('cat'), name });
       input.value = '';
+      saveState();
       renderCategoryManageList();
       renderAll();
       showToast(`已新增分類「${name}」`);
@@ -1290,9 +1051,15 @@
         renderCategoryManageList();
         return;
       }
+      if (state.categories.some(c => c.id !== catId && c.name === trimmed)) {
+        showToast('已有相同名稱的分類');
+        renderCategoryManageList();
+        return;
+      }
       const cat = state.categories.find(c => c.id === catId);
       if (!cat) return;
       cat.name = trimmed;
+      saveState();
       renderAll();
       showToast(`分類已更名為「${trimmed}」`);
     }
@@ -1300,9 +1067,8 @@
     function moveCategory(index, direction) {
       const targetIndex = index + direction;
       if (targetIndex < 0 || targetIndex >= state.categories.length) return;
-      const temp = state.categories[index];
-      state.categories[index] = state.categories[targetIndex];
-      state.categories[targetIndex] = temp;
+      [state.categories[index], state.categories[targetIndex]] = [state.categories[targetIndex], state.categories[index]];
+      saveState();
       renderCategoryManageList();
       renderAll();
     }
@@ -1311,13 +1077,11 @@
       const cat = state.categories.find(c => c.id === catId);
       if (!cat) return;
       const pendingCount = state.shoppingItems.filter(i => i.categoryId === catId && !i.checked).length;
-
       if (pendingCount === 0) {
         executeDeleteCategory(catId, cat.name);
       } else {
         state.pendingDeleteCategoryId = catId;
-        document.getElementById('deleteCategoryText').textContent =
-          `此分類仍有 ${pendingCount} 項待買項目，確定要連同該分類項目一併刪除嗎？`;
+        document.getElementById('deleteCategoryText').textContent = `此分類仍有 ${pendingCount} 項待買項目，確定要連同該分類項目一併刪除嗎？`;
         const modal = document.getElementById('deleteCategoryModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -1344,12 +1108,25 @@
       state.shoppingItems = state.shoppingItems.filter(i => i.categoryId !== catId);
       state.frequentItems = state.frequentItems.filter(i => i.categoryId !== catId);
       if (state.selectedCategory === catId) state.selectedCategory = '全部';
+      saveState();
       renderCategoryManageList();
       renderAll();
       showToast(`已刪除分類「${catName}」`);
     }
 
-    // 初始化
+    // 點擊彈窗遮罩空白處自動關閉
+    const MODAL_CLOSE_MAP = {
+      itemModal: closeItemModal,
+      categoryModal: closeCategoryModal,
+      deleteCategoryModal: closeDeleteCategoryModal,
+      clearConfirmModal: closeClearConfirm
+    };
+    Object.entries(MODAL_CLOSE_MAP).forEach(([id, closeFn]) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeFn();
+      });
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
     });

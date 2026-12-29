@@ -91,34 +91,59 @@
   <!-- 頂部固定操作列（上方共用導覽列由 assets/nav.js 自動注入） -->
   <header class="sticky top-0 z-30 bg-muji-bg/95 backdrop-blur-md border-b border-muji-border">
     <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div>
           <h1 class="text-lg sm:text-xl font-medium tracking-wide text-muji-text flex items-center gap-2">
             <span class="inline-block w-2 h-5 rounded-full bg-muji-sage"></span>
             生活採購清單
           </h1>
-          <p id="headerStats" class="text-xs text-muji-muted mt-0.5 pl-4">
-            待採購 6 項 · 已勾選 0 項
-          </p>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5 pl-4 text-xs text-muji-muted">
+            <span id="headerStats">待採購 6 項 · 已勾選 0 項</span>
+            <span class="text-muji-border">|</span>
+            <button
+              id="syncStatusBtn"
+              type="button"
+              onclick="openTokenModal()"
+              class="inline-flex items-center gap-1 hover:text-muji-text transition-colors"
+              title="設定雲端同步密碼"
+            >
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-muji-muted"></span>
+              <span id="syncStatusText">未連線（點此設定密碼）</span>
+            </button>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- 手動重新整理（從 Google Sheet 拉取最新資料） -->
+          <button
+            id="refreshCloudBtn"
+            type="button"
+            onclick="pullFromCloud(true)"
+            class="p-2 text-xs font-medium rounded-xl border border-muji-border bg-muji-surface text-muji-muted hover:text-muji-text hover:border-muji-sage transition-colors"
+            title="從 Google Sheet 重新載入"
+            aria-label="重新載入"
+          >
+            <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
           <button
             id="clearCheckedHeaderBtn"
             type="button"
             onclick="openClearConfirm()"
-            class="hidden px-3 py-2 text-xs font-medium rounded-xl border border-muji-danger/40 bg-[#FAF1F0] text-muji-danger hover:bg-[#F5E3E1] transition-colors flex items-center gap-1"
+            class="hidden px-2.5 py-2 text-xs font-medium rounded-xl border border-muji-danger/40 bg-[#FAF1F0] text-muji-danger hover:bg-[#F5E3E1] transition-colors flex items-center gap-1"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
-            <span>清除已勾選</span>
+            <span class="hidden sm:inline">清除已勾選</span>
           </button>
 
           <button
             type="button"
             onclick="openCategoryModal()"
-            class="px-3 py-2 text-xs font-medium rounded-xl border border-muji-border bg-muji-surface text-muji-muted hover:text-muji-text hover:border-muji-wood transition-colors flex items-center gap-1.5"
+            class="p-2 sm:px-3 sm:py-2 text-xs font-medium rounded-xl border border-muji-border bg-muji-surface text-muji-muted hover:text-muji-text hover:border-muji-wood transition-colors flex items-center gap-1.5"
             title="管理分類"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -130,7 +155,7 @@
           <button
             type="button"
             onclick="openItemModal()"
-            class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-muji-sage text-white hover:bg-muji-sageDark active:scale-[0.98] transition-all shadow-sm flex items-center gap-1"
+            class="px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-muji-sage text-white hover:bg-muji-sageDark active:scale-[0.98] transition-all shadow-sm flex items-center gap-1"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -209,6 +234,38 @@
       <div id="frequentListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
   </main>
+
+  <!-- 彈窗：設定家庭密碼（Token） -->
+  <div id="tokenModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/35 backdrop-blur-[2px]">
+    <div class="w-full max-w-sm bg-muji-surface rounded-2xl border border-muji-border shadow-xl p-5 space-y-4 modal-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-medium text-muji-text">雲端同步設定</h3>
+        <button type="button" onclick="closeTokenModal()" class="p-1 rounded-lg text-muji-muted hover:bg-muji-subtle">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-muji-muted leading-relaxed">
+        輸入 Apps Script 裡設定的家庭密碼（僅儲存在本機瀏覽器，不會上傳到 GitHub），即可與 Google Sheet 雙向同步。
+      </p>
+      <form onsubmit="handleSaveToken(event)" class="space-y-3">
+        <input
+          id="tokenInput"
+          type="password"
+          placeholder="請輸入家庭密碼"
+          class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-muji-border bg-muji-bg/40 focus:bg-white focus:outline-none focus:border-muji-sage"
+        />
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="clearSavedToken()" class="text-xs text-muji-danger hover:underline">清除密碼</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeTokenModal()" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-muji-border text-muji-muted hover:bg-muji-subtle">取消</button>
+            <button type="submit" class="px-4 py-2 text-xs font-medium rounded-xl bg-muji-sage text-white hover:bg-muji-sageDark">儲存並連線</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- 彈窗：新增 / 編輯項目 -->
   <div id="itemModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/30 backdrop-blur-[2px]">
@@ -372,7 +429,7 @@
         <div id="categoryManageList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
 
         <p class="text-[11px] text-muji-muted leading-relaxed">
-          ※ 使用左側 ↑ / ↓ 調整順序，將立即同步至主清單、篩選列與下拉選單。點擊右側 × 刪除時，若分類仍有待買項目會先跳出提醒。
+          ※ 使用左側 ↑ / ↓ 調整順序，會同步更新至 Google Sheet。點擊右側 × 刪除時，若分類仍有待買項目會先跳出提醒。
         </p>
       </div>
     </div>
@@ -445,7 +502,9 @@
   <script src="assets/nav.js" defer></script>
 
   <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxpjStl7EHO4D-yNszTrjcMpqEZXA9u5BxXiJuMLjwKvzfnQEDTtGMUA0fDOWt04ZM5/exec';
     const STORAGE_KEY = 'family_hub_shopping_v1';
+    const TOKEN_KEY = 'family_hub_shopping_token';
     const PRESET_STORES = ['全聯', '家樂福', '網購', '好市多', '其他'];
 
     const DEFAULT_DATA = {
@@ -504,6 +563,30 @@
       frequentItems: initialData.frequentItems
     };
 
+    function getSavedToken() {
+      return localStorage.getItem(TOKEN_KEY) || '';
+    }
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusText');
+      if (!dot || !label) return;
+      label.textContent = text;
+      const dotColors = {
+        idle: 'bg-muji-muted',
+        syncing: 'bg-muji-wood animate-pulse',
+        ok: 'bg-muji-sage',
+        error: 'bg-muji-danger'
+      };
+      dot.className = `w-1.5 h-1.5 rounded-full ${dotColors[mode] || 'bg-muji-muted'}`;
+    }
+
+    function formatNowHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    let pushTimer = null;
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -514,6 +597,133 @@
       } catch (e) {
         console.warn('無法寫入 localStorage', e);
       }
+
+      if (!getSavedToken()) return;
+      if (pushTimer) clearTimeout(pushTimer);
+      setSyncStatus('syncing', '準備同步...');
+      pushTimer = setTimeout(() => pushToCloud(), 600);
+    }
+
+    async function pullFromCloud(isManual = false) {
+      const token = getSavedToken();
+      if (!token) {
+        if (isManual) openTokenModal();
+        setSyncStatus('idle', '未連線（點此設定密碼）');
+        return;
+      }
+
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('animate-spin');
+      setSyncStatus('syncing', '讀取雲端中...');
+
+      try {
+        const res = await fetch(`${API_URL}?token=${encodeURIComponent(token)}`);
+        const json = await res.json();
+        if (json.status !== 'ok') {
+          if (json.message === 'unauthorized') {
+            setSyncStatus('error', '密碼錯誤（點此重設）');
+            if (isManual) showToast('家庭密碼錯誤，請重新輸入');
+            return;
+          }
+          throw new Error(json.message || '讀取失敗');
+        }
+
+        const remote = json.data || {};
+        const hasRemoteData =
+          (Array.isArray(remote.categories) && remote.categories.length > 0) ||
+          (Array.isArray(remote.shoppingItems) && remote.shoppingItems.length > 0) ||
+          (Array.isArray(remote.frequentItems) && remote.frequentItems.length > 0);
+
+        if (hasRemoteData) {
+          state.categories = Array.isArray(remote.categories) ? remote.categories : [];
+          state.shoppingItems = Array.isArray(remote.shoppingItems) ? remote.shoppingItems : [];
+          state.frequentItems = Array.isArray(remote.frequentItems) ? remote.frequentItems : [];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            categories: state.categories,
+            shoppingItems: state.shoppingItems,
+            frequentItems: state.frequentItems
+          }));
+          renderAll();
+        } else if (isManual) {
+          showToast('雲端目前是空的，正在上傳本機資料...');
+          await pushToCloud();
+          return;
+        }
+
+        setSyncStatus('ok', `已同步 ${formatNowHHMM()}`);
+        if (isManual) showToast('已從 Google Sheet 更新最新清單');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error', '同步失敗（離線快取中）');
+        if (isManual) showToast('讀取失敗，請確認網路或部署權限');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function pushToCloud() {
+      const token = getSavedToken();
+      if (!token) return;
+      setSyncStatus('syncing', '同步中...');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            token,
+            action: 'syncAll',
+            categories: state.categories,
+            shoppingItems: state.shoppingItems,
+            frequentItems: state.frequentItems
+          })
+        });
+        const json = await res.json();
+        if (json.status !== 'ok') {
+          if (json.message === 'unauthorized') {
+            setSyncStatus('error', '密碼錯誤（點此重設）');
+            return;
+          }
+          throw new Error(json.message || '寫入失敗');
+        }
+        setSyncStatus('ok', `已同步 ${formatNowHHMM()}`);
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error', '同步失敗（已存本機）');
+      }
+    }
+
+    function openTokenModal() {
+      document.getElementById('tokenInput').value = getSavedToken();
+      const modal = document.getElementById('tokenModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('tokenInput').focus(), 80);
+    }
+
+    function closeTokenModal() {
+      const modal = document.getElementById('tokenModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleSaveToken(e) {
+      e.preventDefault();
+      const val = document.getElementById('tokenInput').value.trim();
+      if (!val) {
+        showToast('請輸入密碼');
+        return;
+      }
+      localStorage.setItem(TOKEN_KEY, val);
+      closeTokenModal();
+      await pullFromCloud(true);
+    }
+
+    function clearSavedToken() {
+      localStorage.removeItem(TOKEN_KEY);
+      closeTokenModal();
+      setSyncStatus('idle', '未連線（點此設定密碼）');
+      showToast('已清除本機同步密碼');
     }
 
     function escapeHtml(str) {
@@ -1099,6 +1309,7 @@
 
     // 點擊彈窗遮罩空白處自動關閉
     const MODAL_CLOSE_MAP = {
+      tokenModal: closeTokenModal,
       itemModal: closeItemModal,
       categoryModal: closeCategoryModal,
       deleteCategoryModal: closeDeleteCategoryModal,
@@ -1112,6 +1323,11 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
+      if (getSavedToken()) {
+        pullFromCloud(false);
+      } else {
+        setSyncStatus('idle', '未連線（點此設定密碼）');
+      }
     });
   </script>
 </body>

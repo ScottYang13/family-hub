@@ -10,7 +10,7 @@
     { label: '首頁', href: 'index.html' },
     { label: '電影', href: 'movies.html' },
     { label: '藥箱', href: 'medicine.html' },
-    { label: '採購', href: 'shopping.html' },
+    { label: '採購', href: 'shoppinglist.html' },
     { label: '行李', href: 'luggage.html' }
   ];
 

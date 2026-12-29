@@ -3,7 +3,7 @@ const NAV_ITEMS = [
   { href: "medicine.html", icon: "💊", label: "藥品" },
   { href: "movies.html",   icon: "🎬", label: "電影" },
   { href: "luggage.html",  icon: "🧳", label: "行李" },
-  { href: "ShoppingList",  icon: "🛒", label: "採買" },
+  { href: "shoppinglist.html", icon: "🛒", label: "採買" },
 ];
 
 (function renderFamilyNav() {

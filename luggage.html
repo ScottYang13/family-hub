@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-title" content="旅遊行李清單">
   <title>旅遊行李清單</title>
   <link rel="stylesheet" href="assets/theme.css">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --ink: #172033;
@@ -144,12 +143,12 @@
     <section class="panel">
       <div class="connect-panel">
         <div class="connect-copy">
-          <strong>Google 雲端同步</strong>
-          <span>使用你的 Google 試算表保存旅遊與勾選進度</span>
-          <div id="status" class="status"><i class="status-dot"></i><span id="statusText">尚未連接 Google 試算表</span></div>
-          <div class="section-kicker" style="margin-top:8px">版本 v1.2.0</div>
+          <strong>家庭共用同步</strong>
+          <span>透過 Apps Script 同步旅程與勾選進度（只需輸入一次家庭密碼）</span>
+          <div id="status" class="status"><i class="status-dot"></i><span id="statusText">準備連線…</span></div>
+          <div class="section-kicker" style="margin-top:8px">版本 v2.0.0（Apps Script 版）</div>
         </div>
-        <button id="connectBtn" class="btn" onclick="connectGoogle()">連接 Google 帳戶</button>
+        <button id="connectBtn" class="btn secondary small" type="button" onclick="resetToken()">🔑 重設密碼</button>
       </div>
     </section>
 
@@ -168,7 +167,7 @@
             <div id="tripDate" class="trip-date"></div>
           </div>
           <div class="trip-actions">
-            <button class="btn secondary" type="button" onclick="reloadData()">↻ 重新同步</button>
+            <button id="reloadBtn" class="btn secondary" type="button" onclick="reloadData()">↻ 重新同步</button>
             <button class="btn secondary" type="button" onclick="showTripEditor()">修改旅程</button>
             <button class="btn secondary" type="button" onclick="deleteCurrentTrip()">刪除旅程</button>
           </div>
@@ -264,13 +263,11 @@
   </main>
 
 <script>
-const CLIENT_ID = "229078001792-gmdo6jj61sciidcdmpuegqmotglujt3d.apps.googleusercontent.com";
-const SPREADSHEET_ID = "1QGX7B2u_JPPKayvB-NC3sSuoks4FFb5ZlgixpsZGmyw";
-const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+// ▼ 請把下面這串網址換成你行李清單 Google Apps Script 的部署網址（結尾為 /exec）
+const GAS_URL = '請換成你的行李清單_GAS_部署網址';
+// 與 medicine.html 共用同一個 localStorage 密碼鍵名（若兩邊密碼相同，只需輸入一次）
+const TOKEN_KEY = 'family_hub_token';
 
-let tokenClient;
-let accessToken = "";
-let isSilentAuthAttempt = false;
 let items = [];
 let trips = [];
 let statuses = [];
@@ -299,167 +296,131 @@ function isActive(value) {
   return isTrue(value);
 }
 
-function rowNumberFromRange(range) {
-  const match = String(range || "").match(/(\d+)$/);
-  return match ? Number(match[1]) : null;
+function isPlaceholderUrl() {
+  return !GAS_URL || GAS_URL.includes('請換成');
 }
 
-function initGoogle() {
-  if (!window.google?.accounts?.oauth2) return false;
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID,
-    scope: SCOPE,
-    callback: async response => {
-      if (response.error) {
-        if (isSilentAuthAttempt) {
-          setStatus("尚未連接 Google 試算表");
-        } else {
-          setStatus("Google 授權失敗：" + response.error, "error");
-        }
-        isSilentAuthAttempt = false;
-        return;
-      }
-      isSilentAuthAttempt = false;
-      accessToken = response.access_token;
-      setStatus("授權成功，正在同步資料…");
-      try {
-        await loadAllData();
-        $("app").classList.remove("hidden");
-        $("connectBtn").textContent = "重新授權";
-        setStatus("已連接 Google 試算表", "ok");
-      } catch (error) {
-        setStatus("讀取失敗：" + error.message, "error");
-      }
+function getToken(forcePrompt = false) {
+  let token = localStorage.getItem(TOKEN_KEY);
+  if (!token || forcePrompt) {
+    const input = prompt('請輸入家庭存取密碼：');
+    if (input !== null && input.trim()) {
+      localStorage.setItem(TOKEN_KEY, input.trim());
     }
-  });
-  return true;
-}
-
-// 網頁重新載入時，嘗試在不顯示帳號選擇視窗的情況下恢復先前授權。
-window.addEventListener("load", () => {
-  if (!initGoogle()) return;
-  isSilentAuthAttempt = true;
-  try {
-    tokenClient.requestAccessToken({ prompt: "" });
-  } catch (error) {
-    isSilentAuthAttempt = false;
-    setStatus("尚未連接 Google 試算表");
   }
-});
+  return (localStorage.getItem(TOKEN_KEY) || '').trim();
+}
 
-function connectGoogle() {
-  if (!window.google?.accounts?.oauth2) {
-    setStatus("Google 授權程式尚未載入，請稍後再試", "error");
-    return;
+function resetToken() {
+  if (getToken(true)) {
+    loadAllData();
   }
-  if (!tokenClient && !initGoogle()) return;
-  tokenClient.requestAccessToken();
 }
 
-async function sheetsRequest(range, method = "GET", body = null) {
-  if (!accessToken) throw new Error("尚未取得 Google 授權");
-  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
-    "/values/" + encodeURIComponent(range) + (method === "GET" ? "?majorDimension=ROWS" : "");
-  const response = await fetch(url, {
-    method,
-    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
-    ...(body ? { body: JSON.stringify(body) } : {})
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message || "Google Sheets API 錯誤");
-  return result;
+async function apiGet(allowRetry = true) {
+  const token = getToken();
+  if (!token) {
+    setStatus("尚未輸入家庭存取密碼", "error");
+    return null;
+  }
+  const url = GAS_URL + (GAS_URL.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(token);
+  const res = await fetch(url);
+  const json = await res.json();
+  if (json.status === "ok") return json.data;
+  if (json.message === "unauthorized") {
+    localStorage.removeItem(TOKEN_KEY);
+    alert("密碼錯誤，請重新輸入");
+    if (allowRetry) return apiGet(false);
+    throw new Error("驗證失敗");
+  }
+  throw new Error(json.message || "讀取失敗");
 }
 
-async function appendRows(range, values) {
-  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
-    "/values/" + encodeURIComponent(range) + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS";
-  const response = await fetch(url, {
+async function apiPost(payload) {
+  const token = getToken();
+  if (!token) throw new Error("尚未輸入家庭存取密碼");
+  const res = await fetch(GAS_URL, {
     method: "POST",
-    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
-    body: JSON.stringify({ majorDimension: "ROWS", values })
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...payload, token })
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message || "新增資料失敗");
-  return result;
-}
-
-async function updateRow(range, values) {
-  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
-    "/values/" + encodeURIComponent(range) + "?valueInputOption=USER_ENTERED";
-  const response = await fetch(url, {
-    method: "PUT",
-    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
-    body: JSON.stringify({ majorDimension: "ROWS", values: [values] })
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message || "更新資料失敗");
-  return result;
-}
-
-async function readSheet(name) {
-  const result = await sheetsRequest(name + "!A:Z");
-  return result.values || [];
+  const json = await res.json();
+  if (json.status === "ok") return json;
+  if (json.message === "unauthorized") {
+    localStorage.removeItem(TOKEN_KEY);
+    alert("密碼錯誤，請重新輸入");
+    throw new Error("驗證失敗");
+  }
+  throw new Error(json.message || "操作失敗");
 }
 
 async function loadAllData() {
-  const [itemRows, tripRows, statusRows] = await Promise.all([
-    readSheet("Items"), readSheet("Trips"), readSheet("CheckStatus")
-  ]);
+  if (isPlaceholderUrl()) {
+    $("app").classList.add("hidden");
+    setStatus("尚未設定 GAS_URL（請先部署行李清單 Apps Script 並填入 /exec 網址）", "error");
+    return;
+  }
+  setStatus("正在同步資料…");
+  try {
+    const data = await apiGet();
+    if (!data) return;
 
-  items = itemRows.slice(1).map((row, index) => ({
-    itemId: row[0] || "",
-    category: row[1] || "未分類",
-    itemName: row[2] || "",
-    quantity: row[3] || "",
-    note: row[4] || "",
-    active: isActive(row[5]),
-    sortOrder: Number(row[6]) || index,
-    rowNumber: index + 2
-  })).filter(item => item.itemId && item.itemName)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
+    items = (data.items || []).map((item, index) => ({
+      itemId: String(item.itemId || ""),
+      category: String(item.category || "未分類"),
+      itemName: String(item.itemName || ""),
+      quantity: String(item.quantity ?? ""),
+      note: String(item.note || ""),
+      active: isActive(item.active),
+      sortOrder: Number(item.sortOrder) || index
+    })).filter(item => item.itemId && item.itemName)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  trips = tripRows.slice(1).map((row, index) => ({
-    tripId: row[0] || "",
-    tripName: row[1] || "",
-    startDate: row[2] || "",
-    endDate: row[3] || "",
-    createdAt: row[4] || "",
-    rowNumber: index + 2
-  })).filter(trip => trip.tripId);
+    trips = (data.trips || []).map(trip => ({
+      tripId: String(trip.tripId || ""),
+      tripName: String(trip.tripName || ""),
+      startDate: String(trip.startDate || ""),
+      endDate: String(trip.endDate || ""),
+      createdAt: String(trip.createdAt || "")
+    })).filter(trip => trip.tripId);
 
-  statuses = statusRows.slice(1).map((row, index) => ({
-    tripId: row[0] || "",
-    itemId: row[1] || "",
-    checked: isTrue(row[2]),
-    updatedAt: row[3] || "",
-    rowNumber: index + 2
-  })).filter(status => status.tripId && status.itemId);
+    statuses = (data.statuses || []).map(status => ({
+      tripId: String(status.tripId || ""),
+      itemId: String(status.itemId || ""),
+      checked: isTrue(status.checked),
+      updatedAt: String(status.updatedAt || "")
+    })).filter(status => status.tripId && status.itemId);
 
-  renderTrips();
-  if (currentTripId && trips.some(t => t.tripId === currentTripId)) {
-    $("tripSelect").value = currentTripId;
-    renderItems();
-  } else if (trips.length) {
-    selectTrip(trips[0].tripId);
-  } else {
-    currentTripId = "";
-    renderItems();
+    $("app").classList.remove("hidden");
+    renderTrips();
+    if (currentTripId && trips.some(t => t.tripId === currentTripId)) {
+      $("tripSelect").value = currentTripId;
+      renderItems();
+    } else if (trips.length) {
+      selectTrip(trips[0].tripId);
+    } else {
+      currentTripId = "";
+      renderItems();
+    }
+    setStatus("已同步 Google 試算表", "ok");
+  } catch (error) {
+    setStatus("讀取失敗：" + error.message, "error");
   }
 }
 
 async function reloadData() {
-  const button = document.querySelector(".trip-layout .btn");
-  button.disabled = true;
-  setStatus("正在重新同步…");
+  const button = $("reloadBtn");
+  if (button) button.disabled = true;
   try {
     await loadAllData();
-    setStatus("資料已更新", "ok");
-  } catch (error) {
-    setStatus("同步失敗：" + error.message, "error");
   } finally {
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
+
+window.addEventListener("load", () => {
+  loadAllData();
+});
 
 function renderTrips() {
   const select = $("tripSelect");
@@ -502,9 +463,11 @@ async function saveTripEdit(event) {
   if (end < start) { alert("結束日期不能早於出發日期"); return; }
   $("saveTripEditBtn").disabled = true;
   try {
-    await updateRow("Trips!A" + trip.rowNumber + ":E" + trip.rowNumber,
-      [trip.tripId, name, start, end, trip.createdAt]);
-    Object.assign(trip, {tripName:name, startDate:start, endDate:end});
+    await apiPost({
+      action: "updateTrip",
+      trip: { tripId: trip.tripId, tripName: name, startDate: start, endDate: end }
+    });
+    Object.assign(trip, { tripName: name, startDate: start, endDate: end });
     renderTrips();
     $("tripSelect").value = currentTripId;
     $("tripDate").textContent = start + " — " + end;
@@ -516,29 +479,13 @@ async function saveTripEdit(event) {
   } finally { $("saveTripEditBtn").disabled = false; }
 }
 
-async function clearSheetRange(range) {
-  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
-    "/values/" + encodeURIComponent(range) + ":clear";
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {Authorization:"Bearer " + accessToken, "Content-Type":"application/json"},
-    body: JSON.stringify({})
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error?.message || "清除資料失敗");
-  return result;
-}
-
 async function deleteCurrentTrip() {
   const trip = trips.find(entry => entry.tripId === currentTripId);
   if (!trip) { alert("請先選擇一趟旅程"); return; }
-  const related = statuses.filter(status => status.tripId === trip.tripId);
   const warning = "確定永久刪除旅程「" + trip.tripName + "」嗎？\n\n此操作會一併清除這趟旅程的所有勾選紀錄，行李基本項目不會受到影響，且無法直接復原。";
   if (!confirm(warning)) return;
   try {
-    const ranges = ["Trips!A" + trip.rowNumber + ":E" + trip.rowNumber]
-      .concat(related.map(status => "CheckStatus!A" + status.rowNumber + ":D" + status.rowNumber));
-    await Promise.all(ranges.map(clearSheetRange));
+    await apiPost({ action: "deleteTrip", tripId: trip.tripId });
     trips = trips.filter(entry => entry.tripId !== trip.tripId);
     statuses = statuses.filter(status => status.tripId !== trip.tripId);
     currentTripId = "";
@@ -621,7 +568,6 @@ function renderItems() {
   container.innerHTML = html;
 }
 
-
 function showManager() {
   $("overviewPanel").classList.add("hidden");
   $("listPanel").classList.add("hidden");
@@ -683,21 +629,26 @@ async function saveItem(event) {
   const editId = $("editItemId").value;
   const existing = items.find(item => item.itemId === editId);
   const itemId = existing ? existing.itemId : (crypto.randomUUID ? crypto.randomUUID() : "item-" + Date.now());
-  const values = [
-    itemId, $("itemCategory").value.trim(), $("itemName").value.trim(),
-    $("itemQuantity").value.trim(), $("itemNote").value.trim(),
-    existing ? existing.active : true,
-    existing ? existing.sortOrder : items.reduce((max, item) => Math.max(max, item.sortOrder), 0) + 1
-  ];
-  if (!values[1] || !values[2]) return;
+  const payloadItem = {
+    itemId,
+    category: $("itemCategory").value.trim(),
+    itemName: $("itemName").value.trim(),
+    quantity: $("itemQuantity").value.trim(),
+    note: $("itemNote").value.trim(),
+    active: existing ? existing.active : true,
+    sortOrder: existing ? existing.sortOrder : items.reduce((max, item) => Math.max(max, item.sortOrder), 0) + 1
+  };
+  if (!payloadItem.category || !payloadItem.itemName) return;
   $("saveItemBtn").disabled = true;
   try {
+    await apiPost({
+      action: existing ? "updateItem" : "addItem",
+      item: payloadItem
+    });
     if (existing) {
-      await updateRow("Items!A" + existing.rowNumber + ":G" + existing.rowNumber, values);
-      Object.assign(existing, {category:values[1], itemName:values[2], quantity:values[3], note:values[4], active:values[5], sortOrder:values[6]});
+      Object.assign(existing, payloadItem);
     } else {
-      const result = await appendRows("Items!A:G", [values]);
-      items.push({itemId, category:values[1], itemName:values[2], quantity:values[3], note:values[4], active:true, sortOrder:values[6], rowNumber:rowNumberFromRange(result.updates?.updatedRange)});
+      items.push(payloadItem);
     }
     resetItemForm();
     renderManagerItems();
@@ -714,16 +665,18 @@ async function saveItem(event) {
 async function deleteItem(itemId) {
   const item = items.find(entry => entry.itemId === itemId);
   if (!item) return;
-  if (!confirm("確定永久刪除「" + item.itemName + "」嗎？\n此操作會清空 Google Sheets 中該項目的資料列，無法直接復原。若只是不想顯示，建議使用停用。")) return;
+  if (!confirm("確定永久刪除「" + item.itemName + "」嗎？\n此操作會移除 Google Sheets 中該項目的資料列與相關勾選紀錄，無法直接復原。若只是不想顯示，建議使用停用。")) return;
   try {
-    const range = "Items!A" + item.rowNumber + ":G" + item.rowNumber;
-    const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID + "/values/" + encodeURIComponent(range) + ":clear";
-    const response = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" }, body: JSON.stringify({}) });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error?.message || "刪除資料失敗");
-    items = items.filter(entry => entry.itemId !== itemId); renderManagerItems(); renderItems();
+    await apiPost({ action: "deleteItem", itemId });
+    items = items.filter(entry => entry.itemId !== itemId);
+    statuses = statuses.filter(entry => entry.itemId !== itemId);
+    renderManagerItems();
+    renderItems();
     setStatus("項目已刪除並同步至 Google Sheets", "ok");
-  } catch (error) { alert("刪除失敗：" + error.message); setStatus("刪除失敗：" + error.message, "error"); }
+  } catch (error) {
+    alert("刪除失敗：" + error.message);
+    setStatus("刪除失敗：" + error.message, "error");
+  }
 }
 
 async function toggleItemActive(itemId) {
@@ -734,8 +687,7 @@ async function toggleItemActive(itemId) {
   const warning = nextActive ? "" : "\n停用後不會出現在打包清單，但不會刪除既有資料。";
   if (!confirm("確定要" + action + "「" + item.itemName + "」嗎？" + warning)) return;
   try {
-    await updateRow("Items!A" + item.rowNumber + ":G" + item.rowNumber,
-      [item.itemId, item.category, item.itemName, item.quantity, item.note, nextActive, item.sortOrder]);
+    await apiPost({ action: "toggleItemActive", itemId, active: nextActive });
     item.active = nextActive;
     renderManagerItems();
     renderItems();
@@ -755,22 +707,23 @@ async function toggleItem(itemId, checkbox) {
   const updatedAt = new Date().toISOString();
 
   try {
+    await apiPost({
+      action: "setCheckStatus",
+      tripId: currentTripId,
+      itemId,
+      checked,
+      updatedAt
+    });
     if (existing) {
-      await updateRow("CheckStatus!A" + existing.rowNumber + ":D" + existing.rowNumber,
-        [currentTripId, itemId, checked, updatedAt]);
       existing.checked = checked;
       existing.updatedAt = updatedAt;
     } else {
-      const result = await appendRows("CheckStatus!A:D", [[currentTripId, itemId, checked, updatedAt]]);
-      statuses.push({
-        tripId: currentTripId, itemId, checked, updatedAt,
-        rowNumber: rowNumberFromRange(result.updates?.updatedRange)
-      });
+      statuses.push({ tripId: currentTripId, itemId, checked, updatedAt });
     }
     setStatus("已同步儲存", "ok");
   } catch (error) {
     setStatus("儲存失敗：" + error.message, "error");
-    alert("勾選狀態儲存失敗，請確認網路及 Google 授權。");
+    alert("勾選狀態儲存失敗，請確認網路與密碼。");
   } finally {
     savingItems.delete(itemId);
     renderItems();
@@ -788,19 +741,21 @@ async function createTrip(event) {
     return;
   }
 
-  const tripId = "trip-" + Date.now();
-  const createdAt = new Date().toISOString();
+  const trip = {
+    tripId: "trip-" + Date.now(),
+    tripName: name,
+    startDate: start,
+    endDate: end,
+    createdAt: new Date().toISOString()
+  };
   $("createBtn").disabled = true;
   try {
-    const result = await appendRows("Trips!A:E", [[tripId, name, start, end, createdAt]]);
-    trips.push({
-      tripId, tripName: name, startDate: start, endDate: end, createdAt,
-      rowNumber: rowNumberFromRange(result.updates?.updatedRange)
-    });
+    await apiPost({ action: "addTrip", trip });
+    trips.push(trip);
     $("tripForm").reset();
     $("tripForm").closest("details").open = false;
     renderTrips();
-    selectTrip(tripId);
+    selectTrip(trip.tripId);
     setStatus("旅遊已建立並同步至雲端", "ok");
   } catch (error) {
     alert("建立旅遊失敗：" + error.message);

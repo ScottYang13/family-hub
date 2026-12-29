@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="旅遊行李清單">
+  <title>旅遊行李清單</title>
+  <link rel="stylesheet" href="assets/theme.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #748096;
+      --line: #e8edf4;
+      --blue: #315ee8;
+      --blue-soft: #edf2ff;
+      --green: #16845b;
+      --surface: #ffffff;
+      --page: #f5f7fb;
+      --shadow: 0 12px 35px rgba(30, 48, 85, .06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      padding-left: 16px;
+      padding-right: 16px;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Noto Sans TC", sans-serif;
+      background: var(--page); color: var(--ink);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .container { max-width: 820px; margin: 0 auto; padding: 24px 0 32px; }
+    .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .eyebrow { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 9px; }
+    h1 { font-size: clamp(25px, 5vw, 34px); letter-spacing: -.04em; margin: 0; line-height: 1.2; }
+    .subtitle { color: var(--muted); margin-top: 9px; font-size: 14px; }
+    .hero-icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 18px; background: #eaf0ff; font-size: 27px; flex-shrink: 0; }
+    .panel {
+      background: var(--surface); border: 1px solid rgba(226,232,242,.9);
+      border-radius: 18px; padding: 22px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .connect-panel { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .connect-copy strong { display: block; font-size: 15px; margin-bottom: 5px; }
+    .connect-copy span { color: var(--muted); font-size: 13px; }
+    .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-top: 13px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #aab3c2; }
+    .status.ok { color: var(--green); }
+    .status.ok .status-dot { background: #21a675; }
+    .status.error { color: #c24141; }
+    .status.error .status-dot { background: #dc5555; }
+    .btn {
+      border: 0; border-radius: 11px; padding: 12px 17px; color: white;
+      background: var(--blue); font-weight: 700; font-size: 13px;
+      box-shadow: 0 5px 13px rgba(49,94,232,.18); transition: transform .15s, opacity .15s;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: wait; transform: none; }
+    .btn.secondary { background: #eef2f8; color: #39465d; box-shadow: none; }
+    .btn.small { padding: 9px 12px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .section-heading h2 { font-size: 16px; margin: 0; letter-spacing: -.02em; }
+    .section-kicker { color: var(--muted); font-size: 12px; }
+    label { display: block; color: #657188; font-size: 12px; font-weight: 650; margin: 0 0 7px; }
+    input, select {
+      width: 100%; min-height: 44px; padding: 10px 12px; color: var(--ink);
+      border: 1px solid #dfe5ef; border-radius: 10px; background: #fff; outline: none;
+    }
+    input:focus, select:focus { border-color: #8da7ff; box-shadow: 0 0 0 3px rgba(49,94,232,.09); }
+    .trip-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+    .trip-date { color: var(--muted); font-size: 12px; margin-top: 9px; }
+    .trip-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .trip-edit { border-top:1px solid var(--line); margin-top:16px; padding-top:16px; }
+    .new-trip { border-top: 1px solid var(--line); margin-top: 19px; padding-top: 17px; }
+    .new-trip summary { cursor: pointer; color: #43516a; font-size: 13px; font-weight: 700; list-style: none; }
+    .new-trip summary::-webkit-details-marker { display: none; }
+    .new-trip summary:before { content: "+"; display: inline-grid; place-items: center; width: 21px; height: 21px; margin-right: 8px; border-radius: 7px; color: var(--blue); background: var(--blue-soft); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .form-actions { display: flex; justify-content: flex-end; }
+    .overview { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+    .overview-title { font-size: 15px; font-weight: 750; }
+    .overview-sub { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .percent { font-size: 27px; line-height: 1; font-weight: 800; color: var(--blue); letter-spacing: -.05em; }
+    .progress-track { width: 100%; height: 8px; background: #edf1f7; border-radius: 20px; overflow: hidden; margin-top: 17px; }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, #4775f5, #7b9bff); border-radius: inherit; transition: width .25s ease; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 11px; color: var(--muted); font-size: 12px; }
+    .stats b { color: var(--ink); }
+    .list-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .search-wrap { position: relative; flex: 1; max-width: 310px; }
+    .search-wrap input { min-height: 40px; padding-left: 36px; font-size: 13px; background: #f9faff; }
+    .search-icon { position: absolute; left: 12px; top: 11px; color: #8792a6; font-size: 14px; }
+    .category { border: 1px solid var(--line); border-radius: 13px; margin-top: 11px; overflow: hidden; }
+    .category-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; background: #fbfcff; }
+    .category-name { font-size: 13px; font-weight: 750; }
+    .category-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .item { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; border-top: 1px solid #f0f2f6; transition: background .15s; }
+    .item:hover { background: #fbfcff; }
+    .item input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; min-height: 20px; padding: 0; margin: 1px 0 0; border: 1.5px solid #cbd4e2; border-radius: 6px; flex: 0 0 20px; cursor: pointer; }
+    .item input:checked { background: var(--blue); border-color: var(--blue); }
+    .item input:checked:after { content: "✓"; display: block; color: #fff; font-size: 14px; font-weight: 800; line-height: 18px; text-align: center; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 13px; font-weight: 650; line-height: 1.5; }
+    .item-note { color: #929caf; font-size: 11px; line-height: 1.5; margin-top: 3px; }
+    .item.checked .item-name { color: #9aa4b4; text-decoration: line-through; }
+    .quantity { color: #8792a6; font-size: 11px; font-weight: 600; margin-left: 5px; }
+    .empty { text-align: center; color: var(--muted); padding: 32px 12px; font-size: 13px; }
+    .hidden { display: none !important; }
+    .manage-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .manage-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; padding:13px 0; border-top:1px solid var(--line); }
+    .manage-name { font-size:13px; font-weight:700; }
+    .manage-meta { color:var(--muted); font-size:11px; margin-top:4px; }
+    .manage-row.inactive { opacity:.58; }
+    .form-field { margin:14px 0; }
+    .manage-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+    .footer { text-align: center; color: #a0a9b8; font-size: 11px; padding: 10px; }
+    @media (max-width: 560px) {
+      body { padding-left: 12px; padding-right: 12px; }
+      .container { padding: 18px 0 24px; }
+      .panel { padding: 17px; border-radius: 15px; }
+      .connect-panel { align-items: flex-start; flex-direction: column; }
+      .connect-panel .btn { width: 100%; }
+      .trip-layout { grid-template-columns: 1fr; }
+      .trip-layout .btn { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; gap: 10px; }
+      .overview { grid-template-columns: 1fr auto; }
+      .list-toolbar { align-items: stretch; flex-direction: column; }
+      .search-wrap { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">TRAVEL ORGANIZER</div>
+        <h1>行李清單</h1>
+        <div class="subtitle">每趟旅程都準備妥當，出發更安心。</div>
+      </div>
+      <div class="hero-icon" aria-hidden="true">🧳</div>
+    </header>
+
+    <section class="panel">
+      <div class="connect-panel">
+        <div class="connect-copy">
+          <strong>Google 雲端同步</strong>
+          <span>使用你的 Google 試算表保存旅遊與勾選進度</span>
+          <div id="status" class="status"><i class="status-dot"></i><span id="statusText">尚未連接 Google 試算表</span></div>
+          <div class="section-kicker" style="margin-top:8px">版本 v1.2.0</div>
+        </div>
+        <button id="connectBtn" class="btn" onclick="connectGoogle()">連接 Google 帳戶</button>
+      </div>
+    </section>
+
+    <div id="app" class="hidden">
+      <section class="panel">
+        <div class="section-heading">
+          <h2>📍 我的旅程</h2>
+          <span class="section-kicker">選擇要整理的旅遊</span>
+        </div>
+        <div class="trip-layout">
+          <div>
+            <label for="tripSelect">目前旅遊</label>
+            <select id="tripSelect" onchange="selectTrip(this.value)">
+              <option value="">請選擇旅遊</option>
+            </select>
+            <div id="tripDate" class="trip-date"></div>
+          </div>
+          <div class="trip-actions">
+            <button class="btn secondary" type="button" onclick="reloadData()">↻ 重新同步</button>
+            <button class="btn secondary" type="button" onclick="showTripEditor()">修改旅程</button>
+            <button class="btn secondary" type="button" onclick="deleteCurrentTrip()">刪除旅程</button>
+          </div>
+        </div>
+        <div id="tripEditPanel" class="trip-edit hidden">
+          <form id="tripEditForm" onsubmit="saveTripEdit(event)">
+            <label for="editTripName">旅遊名稱</label>
+            <input id="editTripName" required maxlength="80">
+            <div class="form-grid">
+              <div><label for="editStartDate">出發日期</label><input id="editStartDate" type="date" required></div>
+              <div><label for="editEndDate">結束日期</label><input id="editEndDate" type="date" required></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn secondary" type="button" onclick="hideTripEditor()" style="margin-right:8px">取消</button>
+              <button id="saveTripEditBtn" class="btn" type="submit">儲存修改</button>
+            </div>
+          </form>
+        </div>
+        <details class="new-trip">
+          <summary>新增一趟旅遊</summary>
+          <form id="tripForm" onsubmit="createTrip(event)">
+            <label for="tripName" style="margin-top:15px">旅遊名稱</label>
+            <input id="tripName" required maxlength="80" placeholder="例如：2027 東京之旅">
+            <div class="form-grid">
+              <div>
+                <label for="startDate">出發日期</label>
+                <input id="startDate" type="date" required>
+              </div>
+              <div>
+                <label for="endDate">結束日期</label>
+                <input id="endDate" type="date" required>
+              </div>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit" id="createBtn">建立旅遊</button></div>
+          </form>
+        </details>
+      </section>
+
+      <section id="overviewPanel" class="panel hidden">
+        <div class="overview">
+          <div>
+            <div class="overview-title">打包完成度</div>
+            <div class="overview-sub">慢慢確認，不要遺漏重要物品</div>
+          </div>
+          <div id="percent" class="percent">0%</div>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div class="stats">
+          <span>已完成 <b id="doneCount">0</b> 項</span>
+          <span>尚未完成 <b id="leftCount">0</b> 項</span>
+          <span>總共 <b id="totalCount">0</b> 項</span>
+        </div>
+      </section>
+
+      <section id="listPanel" class="panel hidden">
+        <div class="section-heading">
+          <h2>🎒 行李項目</h2>
+          <div class="manage-actions"><span class="section-kicker">勾選後自動儲存</span><button class="btn secondary small" type="button" onclick="showManager()">⚙ 管理清單</button></div>
+        </div>
+        <div class="list-toolbar">
+          <div id="listSummary" class="section-kicker">所有分類</div>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="searchInput" type="search" placeholder="搜尋行李項目…" oninput="renderItems()">
+          </div>
+        </div>
+        <div id="items"></div>
+      </section>
+      <section id="managerPanel" class="panel hidden">
+        <div class="section-heading">
+          <h2>⚙ 行李清單管理</h2>
+          <button class="btn secondary small" type="button" onclick="hideManager()">返回行李清單</button>
+        </div>
+        <p class="section-kicker">新增、修改或停用共用行李項目；變更會直接同步到 Google Sheets。</p>
+        <form id="itemForm" onsubmit="saveItem(event)">
+          <input id="editItemId" type="hidden">
+          <div class="form-field"><label for="itemCategory">分類</label><input id="itemCategory" required maxlength="40" placeholder="例如：證件、衣物、電子用品"></div>
+          <div class="form-grid">
+            <div><label for="itemName">行李項目</label><input id="itemName" required maxlength="80" placeholder="例如：護照"></div>
+            <div><label for="itemQuantity">數量</label><input id="itemQuantity" maxlength="30" placeholder="例如：1 本"></div>
+          </div>
+          <div class="form-field"><label for="itemNote">備註</label><input id="itemNote" maxlength="200" placeholder="選填"></div>
+          <div class="manage-form-actions">
+            <button id="cancelEditBtn" class="btn secondary hidden" type="button" onclick="resetItemForm()">取消編輯</button>
+            <button id="saveItemBtn" class="btn" type="submit">新增項目</button>
+          </div>
+        </form>
+        <div class="section-heading" style="margin-top:25px"><h2>所有項目</h2><span id="managerCount" class="section-kicker"></span></div>
+        <div id="managerItems"></div>
+      </section>
+    </div>
+    <div class="footer">Travel Luggage Checklist · Powered by Google Sheets</div>
+  </main>
+
+<script>
+const CLIENT_ID = "229078001792-gmdo6jj61sciidcdmpuegqmotglujt3d.apps.googleusercontent.com";
+const SPREADSHEET_ID = "1QGX7B2u_JPPKayvB-NC3sSuoks4FFb5ZlgixpsZGmyw";
+const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+
+let tokenClient;
+let accessToken = "";
+let isSilentAuthAttempt = false;
+let items = [];
+let trips = [];
+let statuses = [];
+let currentTripId = "";
+let savingItems = new Set();
+
+const $ = id => document.getElementById(id);
+
+function setStatus(message, type) {
+  $("statusText").textContent = message;
+  $("status").className = "status" + (type ? " " + type : "");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function isTrue(value) {
+  return ["true", "1", "yes", "是"].includes(String(value).trim().toLowerCase());
+}
+
+function isActive(value) {
+  if (value === undefined || value === null || value === "") return true;
+  return isTrue(value);
+}
+
+function rowNumberFromRange(range) {
+  const match = String(range || "").match(/(\d+)$/);
+  return match ? Number(match[1]) : null;
+}
+
+function initGoogle() {
+  if (!window.google?.accounts?.oauth2) return false;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPE,
+    callback: async response => {
+      if (response.error) {
+        if (isSilentAuthAttempt) {
+          setStatus("尚未連接 Google 試算表");
+        } else {
+          setStatus("Google 授權失敗：" + response.error, "error");
+        }
+        isSilentAuthAttempt = false;
+        return;
+      }
+      isSilentAuthAttempt = false;
+      accessToken = response.access_token;
+      setStatus("授權成功，正在同步資料…");
+      try {
+        await loadAllData();
+        $("app").classList.remove("hidden");
+        $("connectBtn").textContent = "重新授權";
+        setStatus("已連接 Google 試算表", "ok");
+      } catch (error) {
+        setStatus("讀取失敗：" + error.message, "error");
+      }
+    }
+  });
+  return true;
+}
+
+// 網頁重新載入時，嘗試在不顯示帳號選擇視窗的情況下恢復先前授權。
+window.addEventListener("load", () => {
+  if (!initGoogle()) return;
+  isSilentAuthAttempt = true;
+  try {
+    tokenClient.requestAccessToken({ prompt: "" });
+  } catch (error) {
+    isSilentAuthAttempt = false;
+    setStatus("尚未連接 Google 試算表");
+  }
+});
+
+function connectGoogle() {
+  if (!window.google?.accounts?.oauth2) {
+    setStatus("Google 授權程式尚未載入，請稍後再試", "error");
+    return;
+  }
+  if (!tokenClient && !initGoogle()) return;
+  tokenClient.requestAccessToken();
+}
+
+async function sheetsRequest(range, method = "GET", body = null) {
+  if (!accessToken) throw new Error("尚未取得 Google 授權");
+  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
+    "/values/" + encodeURIComponent(range) + (method === "GET" ? "?majorDimension=ROWS" : "");
+  const response = await fetch(url, {
+    method,
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || "Google Sheets API 錯誤");
+  return result;
+}
+
+async function appendRows(range, values) {
+  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
+    "/values/" + encodeURIComponent(range) + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS";
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({ majorDimension: "ROWS", values })
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || "新增資料失敗");
+  return result;
+}
+
+async function updateRow(range, values) {
+  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
+    "/values/" + encodeURIComponent(range) + "?valueInputOption=USER_ENTERED";
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({ majorDimension: "ROWS", values: [values] })
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || "更新資料失敗");
+  return result;
+}
+
+async function readSheet(name) {
+  const result = await sheetsRequest(name + "!A:Z");
+  return result.values || [];
+}
+
+async function loadAllData() {
+  const [itemRows, tripRows, statusRows] = await Promise.all([
+    readSheet("Items"), readSheet("Trips"), readSheet("CheckStatus")
+  ]);
+
+  items = itemRows.slice(1).map((row, index) => ({
+    itemId: row[0] || "",
+    category: row[1] || "未分類",
+    itemName: row[2] || "",
+    quantity: row[3] || "",
+    note: row[4] || "",
+    active: isActive(row[5]),
+    sortOrder: Number(row[6]) || index,
+    rowNumber: index + 2
+  })).filter(item => item.itemId && item.itemName)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+
+  trips = tripRows.slice(1).map((row, index) => ({
+    tripId: row[0] || "",
+    tripName: row[1] || "",
+    startDate: row[2] || "",
+    endDate: row[3] || "",
+    createdAt: row[4] || "",
+    rowNumber: index + 2
+  })).filter(trip => trip.tripId);
+
+  statuses = statusRows.slice(1).map((row, index) => ({
+    tripId: row[0] || "",
+    itemId: row[1] || "",
+    checked: isTrue(row[2]),
+    updatedAt: row[3] || "",
+    rowNumber: index + 2
+  })).filter(status => status.tripId && status.itemId);
+
+  renderTrips();
+  if (currentTripId && trips.some(t => t.tripId === currentTripId)) {
+    $("tripSelect").value = currentTripId;
+    renderItems();
+  } else if (trips.length) {
+    selectTrip(trips[0].tripId);
+  } else {
+    currentTripId = "";
+    renderItems();
+  }
+}
+
+async function reloadData() {
+  const button = document.querySelector(".trip-layout .btn");
+  button.disabled = true;
+  setStatus("正在重新同步…");
+  try {
+    await loadAllData();
+    setStatus("資料已更新", "ok");
+  } catch (error) {
+    setStatus("同步失敗：" + error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderTrips() {
+  const select = $("tripSelect");
+  const previous = currentTripId;
+  select.innerHTML = '<option value="">請選擇旅遊</option>' + trips.map(trip =>
+    '<option value="' + escapeHtml(trip.tripId) + '">' + escapeHtml(trip.tripName) + '</option>'
+  ).join("");
+  if (trips.some(t => t.tripId === previous)) select.value = previous;
+}
+
+function selectTrip(tripId) {
+  currentTripId = tripId;
+  $("tripSelect").value = tripId;
+  hideTripEditor();
+  renderItems();
+}
+
+function showTripEditor() {
+  const trip = trips.find(entry => entry.tripId === currentTripId);
+  if (!trip) { alert("請先選擇一趟旅程"); return; }
+  $("editTripName").value = trip.tripName;
+  $("editStartDate").value = trip.startDate;
+  $("editEndDate").value = trip.endDate;
+  $("tripEditPanel").classList.remove("hidden");
+  $("editTripName").focus();
+}
+
+function hideTripEditor() {
+  $("tripEditPanel").classList.add("hidden");
+}
+
+async function saveTripEdit(event) {
+  event.preventDefault();
+  const trip = trips.find(entry => entry.tripId === currentTripId);
+  if (!trip) return;
+  const name = $("editTripName").value.trim();
+  const start = $("editStartDate").value;
+  const end = $("editEndDate").value;
+  if (!name || !start || !end) return;
+  if (end < start) { alert("結束日期不能早於出發日期"); return; }
+  $("saveTripEditBtn").disabled = true;
+  try {
+    await updateRow("Trips!A" + trip.rowNumber + ":E" + trip.rowNumber,
+      [trip.tripId, name, start, end, trip.createdAt]);
+    Object.assign(trip, {tripName:name, startDate:start, endDate:end});
+    renderTrips();
+    $("tripSelect").value = currentTripId;
+    $("tripDate").textContent = start + " — " + end;
+    hideTripEditor();
+    setStatus("旅程已修改並同步至 Google Sheets", "ok");
+  } catch (error) {
+    alert("修改旅程失敗：" + error.message);
+    setStatus("修改失敗：" + error.message, "error");
+  } finally { $("saveTripEditBtn").disabled = false; }
+}
+
+async function clearSheetRange(range) {
+  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID +
+    "/values/" + encodeURIComponent(range) + ":clear";
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {Authorization:"Bearer " + accessToken, "Content-Type":"application/json"},
+    body: JSON.stringify({})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error?.message || "清除資料失敗");
+  return result;
+}
+
+async function deleteCurrentTrip() {
+  const trip = trips.find(entry => entry.tripId === currentTripId);
+  if (!trip) { alert("請先選擇一趟旅程"); return; }
+  const related = statuses.filter(status => status.tripId === trip.tripId);
+  const warning = "確定永久刪除旅程「" + trip.tripName + "」嗎？\n\n此操作會一併清除這趟旅程的所有勾選紀錄，行李基本項目不會受到影響，且無法直接復原。";
+  if (!confirm(warning)) return;
+  try {
+    const ranges = ["Trips!A" + trip.rowNumber + ":E" + trip.rowNumber]
+      .concat(related.map(status => "CheckStatus!A" + status.rowNumber + ":D" + status.rowNumber));
+    await Promise.all(ranges.map(clearSheetRange));
+    trips = trips.filter(entry => entry.tripId !== trip.tripId);
+    statuses = statuses.filter(status => status.tripId !== trip.tripId);
+    currentTripId = "";
+    renderTrips();
+    hideTripEditor();
+    if (trips.length) selectTrip(trips[0].tripId);
+    else renderItems();
+    setStatus("旅程及其勾選紀錄已刪除並同步", "ok");
+  } catch (error) {
+    alert("刪除旅程失敗：" + error.message + "\n請重新同步確認資料狀態。");
+    setStatus("刪除失敗：" + error.message, "error");
+  }
+}
+
+function getStatus(itemId) {
+  return statuses.find(s => s.tripId === currentTripId && s.itemId === itemId);
+}
+
+function renderItems() {
+  const container = $("items");
+  const trip = trips.find(t => t.tripId === currentTripId);
+  const overview = $("overviewPanel");
+  const listPanel = $("listPanel");
+
+  if (!trip) {
+    overview.classList.add("hidden");
+    listPanel.classList.add("hidden");
+    $("tripDate").textContent = trips.length ? "請選擇一趟旅遊" : "尚未建立旅遊，請先新增一趟旅遊。";
+    container.innerHTML = "";
+    return;
+  }
+
+  $("tripDate").textContent = (trip.startDate || "未設定日期") + " — " + (trip.endDate || "未設定日期");
+  overview.classList.remove("hidden");
+  listPanel.classList.remove("hidden");
+
+  const activeItems = items.filter(item => item.active);
+  const query = $("searchInput").value.trim().toLowerCase();
+  const visibleItems = activeItems.filter(item =>
+    !query || [item.itemName, item.category, item.note].join(" ").toLowerCase().includes(query)
+  );
+
+  const done = activeItems.filter(item => getStatus(item.itemId)?.checked).length;
+  const total = activeItems.length;
+  const percent = total ? Math.round(done / total * 100) : 0;
+  $("percent").textContent = percent + "%";
+  $("progressFill").style.width = percent + "%";
+  $("doneCount").textContent = done;
+  $("leftCount").textContent = Math.max(0, total - done);
+  $("totalCount").textContent = total;
+  $("listSummary").textContent = query ? "搜尋結果 " + visibleItems.length + " 項" : "共 " + total + " 個行李項目";
+
+  if (!visibleItems.length) {
+    container.innerHTML = '<div class="empty">' + (query ? "找不到符合的行李項目" : "目前沒有啟用的行李項目") + '</div>';
+    return;
+  }
+
+  const categories = [...new Set(visibleItems.map(item => item.category))];
+  let html = "";
+  categories.forEach(category => {
+    const categoryItems = visibleItems.filter(item => item.category === category);
+    const categoryDone = categoryItems.filter(item => getStatus(item.itemId)?.checked).length;
+    html += '<div class="category"><div class="category-head"><span class="category-name">' +
+      escapeHtml(category) + '</span><span class="category-count">' +
+      categoryDone + ' / ' + categoryItems.length + ' 完成</span></div>';
+
+    categoryItems.forEach(item => {
+      const checked = !!getStatus(item.itemId)?.checked;
+      html += '<label class="item ' + (checked ? "checked" : "") + '">' +
+        '<input type="checkbox" ' + (checked ? "checked " : "") +
+        (savingItems.has(item.itemId) ? "disabled " : "") +
+        'onchange="toggleItem(\'' + escapeHtml(item.itemId) + '\', this)">' +
+        '<span class="item-info"><span class="item-name">' + escapeHtml(item.itemName) +
+        (item.quantity ? '<span class="quantity">× ' + escapeHtml(item.quantity) + '</span>' : '') +
+        '</span>' + (item.note ? '<span class="item-note">' + escapeHtml(item.note) + '</span>' : '') +
+        '</span></label>';
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+
+function showManager() {
+  $("overviewPanel").classList.add("hidden");
+  $("listPanel").classList.add("hidden");
+  $("managerPanel").classList.remove("hidden");
+  resetItemForm();
+  renderManagerItems();
+}
+
+function hideManager() {
+  $("managerPanel").classList.add("hidden");
+  if (currentTripId) {
+    $("overviewPanel").classList.remove("hidden");
+    $("listPanel").classList.remove("hidden");
+  }
+  renderItems();
+}
+
+function renderManagerItems() {
+  $("managerCount").textContent = items.length + " 個項目";
+  if (!items.length) {
+    $("managerItems").innerHTML = '<div class="empty">尚無行李項目</div>';
+    return;
+  }
+  $("managerItems").innerHTML = items.map(item => {
+    const id = encodeURIComponent(item.itemId).replaceAll("'", "%27");
+    return '<div class="manage-row ' + (item.active ? "" : "inactive") + '">' +
+      '<div><div class="manage-name">' + escapeHtml(item.itemName) + '</div>' +
+      '<div class="manage-meta">' + escapeHtml(item.category) +
+      (item.quantity ? " · " + escapeHtml(item.quantity) : "") +
+      (item.active ? "" : " · 已停用") + '</div></div>' +
+      '<div class="manage-actions"><button class="btn secondary small" type="button" onclick="editItem(decodeURIComponent(\'' + id + '\'))">修改</button>' +
+      '<button class="btn small" type="button" onclick="toggleItemActive(decodeURIComponent(\'' + id + '\'))">' +
+      (item.active ? "停用" : "啟用") + '</button><button class="btn secondary small" type="button" onclick="deleteItem(decodeURIComponent(\'' + id + '\'))">刪除</button></div></div>';
+  }).join("");
+}
+
+function resetItemForm() {
+  $("itemForm").reset();
+  $("editItemId").value = "";
+  $("saveItemBtn").textContent = "新增項目";
+  $("cancelEditBtn").classList.add("hidden");
+}
+
+function editItem(itemId) {
+  const item = items.find(entry => entry.itemId === itemId);
+  if (!item) return;
+  $("editItemId").value = item.itemId;
+  $("itemCategory").value = item.category;
+  $("itemName").value = item.itemName;
+  $("itemQuantity").value = item.quantity;
+  $("itemNote").value = item.note;
+  $("saveItemBtn").textContent = "儲存修改";
+  $("cancelEditBtn").classList.remove("hidden");
+  $("itemCategory").focus();
+}
+
+async function saveItem(event) {
+  event.preventDefault();
+  const editId = $("editItemId").value;
+  const existing = items.find(item => item.itemId === editId);
+  const itemId = existing ? existing.itemId : (crypto.randomUUID ? crypto.randomUUID() : "item-" + Date.now());
+  const values = [
+    itemId, $("itemCategory").value.trim(), $("itemName").value.trim(),
+    $("itemQuantity").value.trim(), $("itemNote").value.trim(),
+    existing ? existing.active : true,
+    existing ? existing.sortOrder : items.reduce((max, item) => Math.max(max, item.sortOrder), 0) + 1
+  ];
+  if (!values[1] || !values[2]) return;
+  $("saveItemBtn").disabled = true;
+  try {
+    if (existing) {
+      await updateRow("Items!A" + existing.rowNumber + ":G" + existing.rowNumber, values);
+      Object.assign(existing, {category:values[1], itemName:values[2], quantity:values[3], note:values[4], active:values[5], sortOrder:values[6]});
+    } else {
+      const result = await appendRows("Items!A:G", [values]);
+      items.push({itemId, category:values[1], itemName:values[2], quantity:values[3], note:values[4], active:true, sortOrder:values[6], rowNumber:rowNumberFromRange(result.updates?.updatedRange)});
+    }
+    resetItemForm();
+    renderManagerItems();
+    renderItems();
+    setStatus(existing ? "行李項目已更新並同步" : "行李項目已新增並同步", "ok");
+  } catch (error) {
+    alert("儲存行李項目失敗：" + error.message);
+    setStatus("儲存失敗：" + error.message, "error");
+  } finally {
+    $("saveItemBtn").disabled = false;
+  }
+}
+
+async function deleteItem(itemId) {
+  const item = items.find(entry => entry.itemId === itemId);
+  if (!item) return;
+  if (!confirm("確定永久刪除「" + item.itemName + "」嗎？\n此操作會清空 Google Sheets 中該項目的資料列，無法直接復原。若只是不想顯示，建議使用停用。")) return;
+  try {
+    const range = "Items!A" + item.rowNumber + ":G" + item.rowNumber;
+    const url = "https://sheets.googleapis.com/v4/spreadsheets/" + SPREADSHEET_ID + "/values/" + encodeURIComponent(range) + ":clear";
+    const response = await fetch(url, { method: "POST", headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" }, body: JSON.stringify({}) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error?.message || "刪除資料失敗");
+    items = items.filter(entry => entry.itemId !== itemId); renderManagerItems(); renderItems();
+    setStatus("項目已刪除並同步至 Google Sheets", "ok");
+  } catch (error) { alert("刪除失敗：" + error.message); setStatus("刪除失敗：" + error.message, "error"); }
+}
+
+async function toggleItemActive(itemId) {
+  const item = items.find(entry => entry.itemId === itemId);
+  if (!item) return;
+  const nextActive = !item.active;
+  const action = nextActive ? "重新啟用" : "停用";
+  const warning = nextActive ? "" : "\n停用後不會出現在打包清單，但不會刪除既有資料。";
+  if (!confirm("確定要" + action + "「" + item.itemName + "」嗎？" + warning)) return;
+  try {
+    await updateRow("Items!A" + item.rowNumber + ":G" + item.rowNumber,
+      [item.itemId, item.category, item.itemName, item.quantity, item.note, nextActive, item.sortOrder]);
+    item.active = nextActive;
+    renderManagerItems();
+    renderItems();
+    setStatus("項目已" + action + "並同步", "ok");
+  } catch (error) {
+    alert(action + "失敗：" + error.message);
+    setStatus(action + "失敗：" + error.message, "error");
+  }
+}
+
+async function toggleItem(itemId, checkbox) {
+  const checked = checkbox.checked;
+  if (!items.some(i => i.itemId === itemId) || !currentTripId) return;
+  savingItems.add(itemId);
+  renderItems();
+  const existing = getStatus(itemId);
+  const updatedAt = new Date().toISOString();
+
+  try {
+    if (existing) {
+      await updateRow("CheckStatus!A" + existing.rowNumber + ":D" + existing.rowNumber,
+        [currentTripId, itemId, checked, updatedAt]);
+      existing.checked = checked;
+      existing.updatedAt = updatedAt;
+    } else {
+      const result = await appendRows("CheckStatus!A:D", [[currentTripId, itemId, checked, updatedAt]]);
+      statuses.push({
+        tripId: currentTripId, itemId, checked, updatedAt,
+        rowNumber: rowNumberFromRange(result.updates?.updatedRange)
+      });
+    }
+    setStatus("已同步儲存", "ok");
+  } catch (error) {
+    setStatus("儲存失敗：" + error.message, "error");
+    alert("勾選狀態儲存失敗，請確認網路及 Google 授權。");
+  } finally {
+    savingItems.delete(itemId);
+    renderItems();
+  }
+}
+
+async function createTrip(event) {
+  event.preventDefault();
+  const name = $("tripName").value.trim();
+  const start = $("startDate").value;
+  const end = $("endDate").value;
+  if (!name || !start || !end) return;
+  if (end < start) {
+    alert("結束日期不能早於出發日期");
+    return;
+  }
+
+  const tripId = "trip-" + Date.now();
+  const createdAt = new Date().toISOString();
+  $("createBtn").disabled = true;
+  try {
+    const result = await appendRows("Trips!A:E", [[tripId, name, start, end, createdAt]]);
+    trips.push({
+      tripId, tripName: name, startDate: start, endDate: end, createdAt,
+      rowNumber: rowNumberFromRange(result.updates?.updatedRange)
+    });
+    $("tripForm").reset();
+    $("tripForm").closest("details").open = false;
+    renderTrips();
+    selectTrip(tripId);
+    setStatus("旅遊已建立並同步至雲端", "ok");
+  } catch (error) {
+    alert("建立旅遊失敗：" + error.message);
+    setStatus("建立失敗：" + error.message, "error");
+  } finally {
+    $("createBtn").disabled = false;
+  }
+}
+</script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

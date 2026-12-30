@@ -11,7 +11,8 @@
     { label: '電影', href: 'movies.html' },
     { label: '藥箱', href: 'medicine.html' },
     { label: '採購', href: 'shoppinglist.html' },
-    { label: '行李', href: 'luggage.html' }
+    { label: '行李', href: 'luggage.html' },
+    { label: '轉文字', href: 'TextTranscript.html' },
   ];
 
   // 取得目前檔名（相容根目錄 "/" 與 GitHub Pages 子路徑 "/family-hub/"）

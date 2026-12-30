@@ -52,6 +52,116 @@
     }
     .subtitle { color: #7B7469; font-size: 13px; margin: 0; padding-left: 16px; }
 
+    /* Weather Card (MUJI style) */
+    .weather-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E0D8;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(51, 48, 43, 0.03);
+    }
+    .ww-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ww-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ww-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .ww-temp-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ww-temp {
+      font-size: 20px;
+      font-weight: 600;
+      color: #33302B;
+      line-height: 1.2;
+    }
+    .ww-wx {
+      font-size: 13.5px;
+      color: #5C554B;
+    }
+    .ww-sub {
+      font-size: 12px;
+      color: #7B7469;
+      margin-top: 2px;
+    }
+    .ww-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ww-select {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #33302B;
+      background: #F7F5F0;
+      border: 1px solid #E5E0D8;
+      border-radius: 10px;
+      padding: 6px 10px;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ww-select:hover,
+    .ww-select:focus {
+      background: #EFECE6;
+      border-color: #CFC7BA;
+    }
+    .ww-refresh {
+      background: #F7F5F0;
+      color: #33302B;
+      border: 1px solid #E5E0D8;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 14px;
+      line-height: 1.2;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ww-refresh:hover {
+      background: #EFECE6;
+      border-color: #CFC7BA;
+    }
+    .ww-next {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #E5E0D8;
+    }
+    .ww-next-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: #5C554B;
+      background: #FBF9F5;
+      border: 1px solid #EFECE6;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .ww-next-item strong {
+      color: #33302B;
+      font-weight: 600;
+    }
+
     /* Calendar Card (MUJI style) */
     .calendar-card {
       background: #FFFFFF;
@@ -320,6 +430,7 @@
     .card p { font-size: 12.5px; color: #7B7469; margin: 0; line-height: 1.5; }
 
     @media (max-width: 480px) {
+      .ww-next { grid-template-columns: 1fr; }
       .calendar-card { padding: 12px; }
       .cal-day { min-height: 48px; padding: 5px 1px 4px; }
       .cal-num { font-size: 13.5px; }
@@ -335,15 +446,35 @@
       <p class="subtitle">常用的生活工具與查詢清單</p>
     </header>
 
+    <section class="weather-card" aria-label="今日天氣預報">
+      <div class="ww-header">
+        <div class="ww-main">
+          <span class="ww-icon" id="wwIcon">???</span>
+          <div>
+            <div class="ww-temp-line">
+              <span class="ww-temp" id="wwTemp">--°C</span>
+              <span class="ww-wx" id="wwWx">載入天氣中...</span>
+            </div>
+            <div class="ww-sub" id="wwSub">中央氣象署 36 小時預報</div>
+          </div>
+        </div>
+        <div class="ww-controls">
+          <select id="wwCity" class="ww-select" aria-label="選擇縣市"></select>
+          <button id="wwRefresh" class="ww-refresh" type="button" title="重新整理" aria-label="重新整理天氣">?</button>
+        </div>
+      </div>
+      <div class="ww-next" id="wwNext"></div>
+    </section>
+
     <section class="calendar-card" aria-label="家庭月曆">
       <div class="cal-header">
         <div class="cal-nav">
-          <button type="button" class="cal-btn icon-btn" id="prevMonthBtn" aria-label="上個月">‹</button>
+          <button type="button" class="cal-btn icon-btn" id="prevMonthBtn" aria-label="上個月">?</button>
           <div class="cal-title-wrap">
             <div class="cal-title" id="calTitle"></div>
             <div class="cal-subtitle" id="calSubtitle"></div>
           </div>
-          <button type="button" class="cal-btn icon-btn" id="nextMonthBtn" aria-label="下個月">›</button>
+          <button type="button" class="cal-btn icon-btn" id="nextMonthBtn" aria-label="下個月">?</button>
         </div>
         <div class="cal-actions">
           <button type="button" class="cal-btn" id="todayBtn">今天</button>
@@ -364,9 +495,9 @@
 
       <div id="yearView" class="year-view hidden">
         <div class="year-header">
-          <button type="button" class="cal-btn icon-btn" id="prevYearBtn" aria-label="上一年">‹</button>
+          <button type="button" class="cal-btn icon-btn" id="prevYearBtn" aria-label="上一年">?</button>
           <div class="year-title" id="yearTitle"></div>
-          <button type="button" class="cal-btn icon-btn" id="nextYearBtn" aria-label="下一年">›</button>
+          <button type="button" class="cal-btn icon-btn" id="nextYearBtn" aria-label="下一年">?</button>
         </div>
         <div class="year-grid" id="yearGrid"></div>
       </div>
@@ -374,32 +505,121 @@
 
     <div class="grid">
       <a class="card" href="medicine.html">
-        <div class="emoji">💊</div>
+        <div class="emoji">??</div>
         <h2>家庭用藥清單</h2>
         <p>查看常備藥品、保存期限提醒與庫存紀錄</p>
       </a>
       <a class="card" href="movies.html">
-        <div class="emoji">🎬</div>
+        <div class="emoji">??</div>
         <h2>台北電影優惠</h2>
         <p>各影城信用卡折扣、會員價與票價試算</p>
       </a>
       <a class="card" href="luggage.html">
-        <div class="emoji">🧳</div>
+        <div class="emoji">??</div>
         <h2>旅遊行李清單</h2>
         <p>管理多趟旅程、共用行李項目與打包勾選進度</p>
       </a>
       <a class="card" href="shoppinglist.html">
-        <div class="emoji">🛒</div>
+        <div class="emoji">??</div>
         <h2>生活採購清單</h2>
         <p>記錄家庭日常採買與待購項目</p>
       </a>
       <a class="card" href="TextTranscript.html">
-        <div class="emoji">🎙️</div>
+        <div class="emoji">???</div>
         <h2>語音轉文字</h2>
         <p>錄音自動轉寫，中繁 / 英 / 日保留原文</p>
       </a>
     </div>
   </div>
+
+  <script>
+  (function initWeatherWidget() {
+    // 請替換成你的 Google Apps Script 部署網址（結尾為 /exec）
+    const GAS_WEATHER_URL = 'https://script.google.com/macros/s/AKfycbw2OpfozG1LNYtrYxn63nFzPv6jr1PeX3U81XA_4h7LJk9qbc1aUVg4wGJdPsus4TSw-g/exec';
+    const STORAGE_KEY = 'saved_weather_city';
+
+    const CITIES = [
+      '基隆市', '臺北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
+      '臺中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣',
+      '臺南市', '高雄市', '屏東縣',
+      '宜蘭縣', '花蓮縣', '臺東縣',
+      '澎湖縣', '金門縣', '連江縣'
+    ];
+
+    const elCity = document.getElementById('wwCity');
+    const elRefresh = document.getElementById('wwRefresh');
+    const elIcon = document.getElementById('wwIcon');
+    const elTemp = document.getElementById('wwTemp');
+    const elWx = document.getElementById('wwWx');
+    const elSub = document.getElementById('wwSub');
+    const elNext = document.getElementById('wwNext');
+
+    function getEmoji(wxCode) {
+      const c = Number(wxCode);
+      if (c === 1) return '??';
+      if (c >= 2 && c <= 3) return '???';
+      if (c >= 4 && c <= 7) return '??';
+      if (c >= 8 && c <= 14) return '???';
+      if (c >= 15 && c <= 18) return '??';
+      if (c >= 19 && c <= 22) return '???';
+      if (c >= 23 && c <= 28) return '???';
+      if (c >= 29 && c <= 41) return '???';
+      if (c === 42) return '??';
+      return '???';
+    }
+
+    function shortPeriod(startStr, endStr) {
+      const s = new Date(startStr.replace(/-/g, '/'));
+      const e = new Date(endStr.replace(/-/g, '/'));
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(s.getHours())}:00–${pad(e.getHours())}:00`;
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const defaultCity = CITIES.includes(saved) ? saved : '新北市';
+
+    elCity.innerHTML = CITIES
+      .map(city => `<option value="${city}" ${city === defaultCity ? 'selected' : ''}>${city}</option>`)
+      .join('');
+
+    async function loadWeather(city) {
+      elWx.textContent = '更新中...';
+      try {
+        const res = await fetch(`${GAS_WEATHER_URL}?city=${encodeURIComponent(city)}`);
+        const data = await res.json();
+        if (!data.ok || !data.forecasts || data.forecasts.length === 0) {
+          throw new Error(data.error || '讀取失敗');
+        }
+
+        const [now, ...rest] = data.forecasts;
+        elIcon.textContent = getEmoji(now.wxCode);
+        elTemp.textContent = `${now.minT}°–${now.maxT}°C`;
+        elWx.textContent = now.wx;
+        elSub.textContent = `降雨 ${now.pop}%｜${now.ci}｜${shortPeriod(now.startTime, now.endTime)}`;
+
+        elNext.innerHTML = rest.map(item => `
+          <div class="ww-next-item">
+            <span>${getEmoji(item.wxCode)} ${shortPeriod(item.startTime, item.endTime)}</span>
+            <span><strong>${item.minT}°–${item.maxT}°C</strong>（雨 ${item.pop}%）</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        elWx.textContent = '暫時無法取得天氣';
+        elSub.textContent = err.message;
+        elNext.innerHTML = '';
+      }
+    }
+
+    elCity.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_KEY, elCity.value);
+      loadWeather(elCity.value);
+    });
+
+    elRefresh.addEventListener('click', () => loadWeather(elCity.value));
+
+    loadWeather(defaultCity);
+  })();
+  </script>
 
   <script>
   (function initFamilyCalendar() {
@@ -679,7 +899,7 @@
         const titleBtn = document.createElement('button');
         titleBtn.type = 'button';
         titleBtn.className = 'mini-month-title';
-        titleBtn.innerHTML = `<span>${m + 1} 月</span><span class="jump-hint">查看本月 ›</span>`;
+        titleBtn.innerHTML = `<span>${m + 1} 月</span><span class="jump-hint">查看本月 ?</span>`;
         titleBtn.addEventListener('click', () => {
           viewYear = yearViewYear;
           viewMonth = m;

@@ -472,7 +472,7 @@
     <section class="weather-card" id="weatherCard" aria-label="今日天氣預報">
       <div class="ww-header">
         <div class="ww-main" id="wwToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="wwNext" title="點擊展開／收合後續預報">
-          <span class="ww-icon" id="wwIcon">???</span>
+          <span class="ww-icon" id="wwIcon">🌡️</span>
           <div>
             <div class="ww-temp-line">
               <span class="ww-temp" id="wwTemp">--°C</span>
@@ -481,14 +481,14 @@
             <div class="ww-sub">
               <span id="wwSub">中央氣象署 36 小時預報</span>
               <span class="ww-toggle-hint" id="wwToggleHint">
-                <span class="ww-caret">?</span> 預報
+                <span class="ww-caret">▾</span> 預報
               </span>
             </div>
           </div>
         </div>
         <div class="ww-controls">
           <select id="wwCity" class="ww-select" aria-label="選擇縣市"></select>
-          <button id="wwRefresh" class="ww-refresh" type="button" title="重新整理" aria-label="重新整理天氣">?</button>
+          <button id="wwRefresh" class="ww-refresh" type="button" title="重新整理" aria-label="重新整理天氣">↻</button>
         </div>
       </div>
       <div class="ww-next" id="wwNext"></div>
@@ -497,12 +497,12 @@
     <section class="calendar-card" aria-label="家庭月曆">
       <div class="cal-header">
         <div class="cal-nav">
-          <button type="button" class="cal-btn icon-btn" id="prevMonthBtn" aria-label="上個月">?</button>
+          <button type="button" class="cal-btn icon-btn" id="prevMonthBtn" aria-label="上個月">‹</button>
           <div class="cal-title-wrap">
             <div class="cal-title" id="calTitle"></div>
             <div class="cal-subtitle" id="calSubtitle"></div>
           </div>
-          <button type="button" class="cal-btn icon-btn" id="nextMonthBtn" aria-label="下個月">?</button>
+          <button type="button" class="cal-btn icon-btn" id="nextMonthBtn" aria-label="下個月">›</button>
         </div>
         <div class="cal-actions">
           <button type="button" class="cal-btn" id="todayBtn">今天</button>
@@ -523,9 +523,9 @@
 
       <div id="yearView" class="year-view hidden">
         <div class="year-header">
-          <button type="button" class="cal-btn icon-btn" id="prevYearBtn" aria-label="上一年">?</button>
+          <button type="button" class="cal-btn icon-btn" id="prevYearBtn" aria-label="上一年">‹</button>
           <div class="year-title" id="yearTitle"></div>
-          <button type="button" class="cal-btn icon-btn" id="nextYearBtn" aria-label="下一年">?</button>
+          <button type="button" class="cal-btn icon-btn" id="nextYearBtn" aria-label="下一年">›</button>
         </div>
         <div class="year-grid" id="yearGrid"></div>
       </div>
@@ -533,27 +533,27 @@
 
     <div class="grid">
       <a class="card" href="medicine.html">
-        <div class="emoji">??</div>
+        <div class="emoji">💊</div>
         <h2>家庭用藥清單</h2>
         <p>查看常備藥品、保存期限提醒與庫存紀錄</p>
       </a>
       <a class="card" href="movies.html">
-        <div class="emoji">??</div>
+        <div class="emoji">🎬</div>
         <h2>台北電影優惠</h2>
         <p>各影城信用卡折扣、會員價與票價試算</p>
       </a>
       <a class="card" href="luggage.html">
-        <div class="emoji">??</div>
+        <div class="emoji">🧳</div>
         <h2>旅遊行李清單</h2>
         <p>管理多趟旅程、共用行李項目與打包勾選進度</p>
       </a>
       <a class="card" href="shoppinglist.html">
-        <div class="emoji">??</div>
+        <div class="emoji">🛒</div>
         <h2>生活採購清單</h2>
         <p>記錄家庭日常採買與待購項目</p>
       </a>
       <a class="card" href="TextTranscript.html">
-        <div class="emoji">???</div>
+        <div class="emoji">🎙️</div>
         <h2>語音轉文字</h2>
         <p>錄音自動轉寫，中繁 / 英 / 日保留原文</p>
       </a>
@@ -562,7 +562,6 @@
 
   <script>
   (function initWeatherWidget() {
-    // 請替換成你的 Google Apps Script 部署網址（結尾為 /exec）
     const GAS_WEATHER_URL = 'https://script.google.com/macros/s/AKfycbw2OpfozG1LNYtrYxn63nFzPv6jr1PeX3U81XA_4h7LJk9qbc1aUVg4wGJdPsus4TSw-g/exec';
     const STORAGE_KEY = 'saved_weather_city';
 
@@ -597,18 +596,26 @@
       }
     });
 
-    function getEmoji(wxCode) {
+    function getEmoji(wxCode, wxText = '') {
       const c = Number(wxCode);
-      if (c === 1) return '??';
-      if (c >= 2 && c <= 3) return '???';
-      if (c >= 4 && c <= 7) return '??';
-      if (c >= 8 && c <= 14) return '???';
-      if (c >= 15 && c <= 18) return '??';
-      if (c >= 19 && c <= 22) return '???';
-      if (c >= 23 && c <= 28) return '???';
-      if (c >= 29 && c <= 41) return '???';
-      if (c === 42) return '??';
-      return '???';
+      if (c === 1) return '☀️';
+      if (c >= 2 && c <= 3) return '🌤️';
+      if (c >= 4 && c <= 7) return '☁️';
+      if (c >= 8 && c <= 14) return '🌧️';
+      if (c >= 15 && c <= 18) return '⛈️';
+      if (c >= 19 && c <= 22) return '🌦️';
+      if (c >= 23 && c <= 28) return '🌫️';
+      if (c >= 29 && c <= 41) return '🌧️';
+      if (c === 42) return '❄️';
+
+      if (wxText.includes('雷')) return '⛈️';
+      if (wxText.includes('雪')) return '❄️';
+      if (wxText.includes('雨')) return '🌧️';
+      if (wxText.includes('晴') && (wxText.includes('雲') || wxText.includes('陰'))) return '🌤️';
+      if (wxText.includes('晴')) return '☀️';
+      if (wxText.includes('陰') || wxText.includes('多雲')) return '☁️';
+      if (wxText.includes('霧')) return '🌫️';
+      return '🌡️';
     }
 
     function shortPeriod(startStr, endStr) {
@@ -635,14 +642,14 @@
         }
 
         const [now, ...rest] = data.forecasts;
-        elIcon.textContent = getEmoji(now.wxCode);
+        elIcon.textContent = getEmoji(now.wxCode, now.wx);
         elTemp.textContent = `${now.minT}°–${now.maxT}°C`;
         elWx.textContent = now.wx;
         elSub.textContent = `降雨 ${now.pop}%｜${now.ci}｜${shortPeriod(now.startTime, now.endTime)}`;
 
         elNext.innerHTML = rest.map(item => `
           <div class="ww-next-item">
-            <span>${getEmoji(item.wxCode)} ${shortPeriod(item.startTime, item.endTime)}</span>
+            <span>${getEmoji(item.wxCode, item.wx)} ${shortPeriod(item.startTime, item.endTime)}</span>
             <span><strong>${item.minT}°–${item.maxT}°C</strong>（雨 ${item.pop}%）</span>
           </div>
         `).join('');
@@ -773,4 +780,290 @@
       if (m === 9 && d === 28) events.push({ label: '教師節', full: '教師節', type: 'holiday' });
       if (m === 10 && d === 10) events.push({ label: '國慶日', full: '國慶日', type: 'holiday' });
       if (m === 10 && d === 25) events.push({ label: '光復節', full: '台灣光復節', type: 'holiday' });
-      if (m === 12 &&
+      if (m === 12 && d === 25) events.push({ label: '行憲紀念', full: '行憲紀念日', type: 'holiday' });
+
+      if (!next2Lunar.isLeap && next2Lunar.month === 1 && next2Lunar.day === 1) {
+        events.push({ label: '小年夜', full: '小年夜', type: 'holiday' });
+      }
+      if (!nextLunar.isLeap && nextLunar.month === 1 && nextLunar.day === 1) {
+        events.push({ label: '除夕', full: '農曆除夕', type: 'holiday' });
+      }
+      if (!lunar.isLeap) {
+        if (lunar.month === 1 && lunar.day === 1) events.push({ label: '春節', full: '春節（正月初一）', type: 'holiday' });
+        if (lunar.month === 1 && lunar.day === 2) events.push({ label: '初二', full: '春節初二（回娘家）', type: 'holiday' });
+        if (lunar.month === 1 && lunar.day === 3) events.push({ label: '初三', full: '春節初三', type: 'holiday' });
+        if (lunar.month === 5 && lunar.day === 5) events.push({ label: '端午節', full: '端午節', type: 'holiday' });
+        if (lunar.month === 8 && lunar.day === 15) events.push({ label: '中秋節', full: '中秋節', type: 'holiday' });
+      }
+
+      if (!lunar.isLeap) {
+        if (lunar.month === 1 && lunar.day === 5) events.push({ label: '迎財神', full: '初五迎財神', type: 'special' });
+        if (lunar.month === 1 && lunar.day === 9) events.push({ label: '天公生', full: '玉皇大帝誕辰（天公生）', type: 'special' });
+        if (lunar.month === 1 && lunar.day === 15) events.push({ label: '元宵節', full: '元宵節（上元節）', type: 'special' });
+        if (lunar.month === 2 && lunar.day === 2) events.push({ label: '頭牙', full: '土地公誕辰（頭牙）', type: 'special' });
+        if (lunar.month === 3 && lunar.day === 23) events.push({ label: '媽祖生', full: '媽祖誕辰', type: 'special' });
+        if (lunar.month === 7 && lunar.day === 7) events.push({ label: '七夕', full: '七夕情人節', type: 'special' });
+        if (lunar.month === 7 && lunar.day === 15) events.push({ label: '中元節', full: '中元節', type: 'special' });
+        if (lunar.month === 9 && lunar.day === 9) events.push({ label: '重陽節', full: '重陽節', type: 'special' });
+        if (lunar.month === 12 && lunar.day === 16) events.push({ label: '尾牙', full: '尾牙', type: 'special' });
+        if (lunar.month === 12 && lunar.day === 24) events.push({ label: '送神日', full: '送神日（清屯）', type: 'special' });
+      }
+      if (m === 12 && d === getDongzhiDay(y)) events.push({ label: '冬至', full: '冬至', type: 'special' });
+      if (m === 5 && d === getSecondSundayOfMay(y)) events.push({ label: '母親節', full: '母親節', type: 'special' });
+      if (m === 8 && d === 8) events.push({ label: '父親節', full: '父親節', type: 'special' });
+      if (m === 12 && d === 25) events.push({ label: '聖誕節', full: '聖誕節', type: 'special' });
+
+      const primaryHoliday = events.find(ev => ev.type === 'holiday');
+      const primarySpecial = events.find(ev => ev.type === 'special');
+
+      return {
+        lunar,
+        events,
+        isHoliday: Boolean(primaryHoliday),
+        isSpecial: Boolean(primarySpecial),
+        primaryLabel: primaryHoliday ? primaryHoliday.label : (primarySpecial ? primarySpecial.label : ''),
+        primaryType: primaryHoliday ? 'holiday' : (primarySpecial ? 'special' : '')
+      };
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+    let selectedDate = new Date(today);
+    let yearViewOpen = false;
+    let yearViewYear = today.getFullYear();
+
+    const containerEl = document.getElementById('mainContainer');
+    const calTitleEl = document.getElementById('calTitle');
+    const calSubtitleEl = document.getElementById('calSubtitle');
+    const calWeekdaysEl = document.getElementById('calWeekdays');
+    const calDaysEl = document.getElementById('calDays');
+    const calDetailEl = document.getElementById('calDetail');
+    const monthViewEl = document.getElementById('monthView');
+    const yearViewEl = document.getElementById('yearView');
+    const yearTitleEl = document.getElementById('yearTitle');
+    const yearGridEl = document.getElementById('yearGrid');
+    const toggleYearBtn = document.getElementById('toggleYearBtn');
+
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function renderWeekdays() {
+      calWeekdaysEl.innerHTML = WEEKDAYS.map((w, i) =>
+        `<div class="cal-weekday${(i === 0 || i === 6) ? ' weekend' : ''}">${w}</div>`
+      ).join('');
+    }
+
+    function renderDetail(date) {
+      const info = getDayEvents(date);
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const wd = WEEKDAYS[date.getDay()];
+      const lunarText = info.lunar.monthLabel
+        ? `${info.lunar.yearName ? info.lunar.yearName + '年 ' : ''}農曆${info.lunar.monthLabel}${info.lunar.dayLabel}`
+        : '';
+
+      const tagsHtml = info.events.map(ev =>
+        `<span class="detail-tag ${ev.type}">${ev.full}</span>`
+      ).join('');
+
+      calDetailEl.innerHTML =
+        `<strong>${y}/${m}/${d}（${wd}）</strong>` +
+        (lunarText ? `<span>${lunarText}</span>` : '') +
+        tagsHtml;
+    }
+
+    function renderMonth() {
+      const firstOfMonth = new Date(viewYear, viewMonth, 1);
+      const lastOfMonth = new Date(viewYear, viewMonth + 1, 0);
+      const midLunar = getLunarInfo(new Date(viewYear, viewMonth, 15));
+
+      calTitleEl.textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
+      calSubtitleEl.textContent = midLunar.yearName ? `${midLunar.yearName}年` : '';
+
+      const startWeekday = firstOfMonth.getDay();
+      const daysInMonth = lastOfMonth.getDate();
+      const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < totalCells; i++) {
+        const cellDate = new Date(viewYear, viewMonth, 1 - startWeekday + i);
+        const inMonth = cellDate.getMonth() === viewMonth;
+        const wd = cellDate.getDay();
+        const isWeekend = wd === 0 || wd === 6;
+        const info = getDayEvents(cellDate);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        if (!inMonth) btn.classList.add('other-month');
+        if (isWeekend) btn.classList.add('weekend');
+        if (info.isHoliday) btn.classList.add('holiday');
+        if (isSameDay(cellDate, today)) btn.classList.add('today');
+        if (isSameDay(cellDate, selectedDate)) btn.classList.add('selected');
+
+        const subText = info.primaryLabel ||
+          (info.lunar.day === 1 ? info.lunar.monthLabel : info.lunar.dayLabel);
+        const subClass = info.primaryType === 'holiday'
+          ? 'cal-sub holiday-label'
+          : (info.primaryType === 'special' ? 'cal-sub special-label' : 'cal-sub');
+
+        btn.innerHTML =
+          `<span class="cal-num">${cellDate.getDate()}</span>` +
+          `<span class="${subClass}">${subText}</span>`;
+
+        btn.addEventListener('click', () => {
+          selectedDate = cellDate;
+          if (!inMonth) {
+            viewYear = cellDate.getFullYear();
+            viewMonth = cellDate.getMonth();
+          }
+          renderMonth();
+        });
+
+        frag.appendChild(btn);
+      }
+
+      calDaysEl.innerHTML = '';
+      calDaysEl.appendChild(frag);
+      renderDetail(selectedDate);
+    }
+
+    function renderYear() {
+      yearTitleEl.textContent = `${yearViewYear} 年`;
+      const frag = document.createDocumentFragment();
+
+      for (let m = 0; m < 12; m++) {
+        const box = document.createElement('div');
+        box.className = 'mini-month';
+        if (yearViewYear === today.getFullYear() && m === today.getMonth()) {
+          box.classList.add('current-month');
+        }
+
+        const titleBtn = document.createElement('button');
+        titleBtn.type = 'button';
+        titleBtn.className = 'mini-month-title';
+        titleBtn.innerHTML = `<span>${m + 1} 月</span><span class="jump-hint">查看本月 ›</span>`;
+        titleBtn.addEventListener('click', () => {
+          viewYear = yearViewYear;
+          viewMonth = m;
+          setYearView(false);
+          renderMonth();
+        });
+        box.appendChild(titleBtn);
+
+        const wdRow = document.createElement('div');
+        wdRow.className = 'mini-weekdays';
+        wdRow.innerHTML = WEEKDAYS.map((w, i) =>
+          `<div class="mini-wd${(i === 0 || i === 6) ? ' weekend' : ''}">${w}</div>`
+        ).join('');
+        box.appendChild(wdRow);
+
+        const daysGrid = document.createElement('div');
+        daysGrid.className = 'mini-days';
+
+        const firstDay = new Date(yearViewYear, m, 1).getDay();
+        const daysInMonth = new Date(yearViewYear, m + 1, 0).getDate();
+        const monthHighlights = [];
+
+        for (let b = 0; b < firstDay; b++) {
+          const empty = document.createElement('div');
+          empty.className = 'mini-day empty';
+          daysGrid.appendChild(empty);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const cellDate = new Date(yearViewYear, m, d);
+          const wd = cellDate.getDay();
+          const info = getDayEvents(cellDate);
+          const el = document.createElement('div');
+          el.className = 'mini-day';
+          if (wd === 0 || wd === 6) el.classList.add('weekend');
+          if (info.isHoliday) el.classList.add('holiday');
+          if (info.isSpecial) el.classList.add('special');
+          if (isSameDay(cellDate, today)) el.classList.add('today');
+          el.textContent = d;
+          if (info.events.length) {
+            el.title = `${m + 1}/${d} ${info.events.map(e => e.label).join('、')}`;
+            info.events.forEach(ev => {
+              monthHighlights.push({ d, label: ev.label, type: ev.type });
+            });
+          }
+          daysGrid.appendChild(el);
+        }
+        box.appendChild(daysGrid);
+
+        if (monthHighlights.length) {
+          const hl = document.createElement('div');
+          hl.className = 'mini-holidays';
+          hl.innerHTML = monthHighlights.map(item =>
+            `<span class="${item.type === 'holiday' ? 'h-item' : 's-item'}">${item.d}日 ${item.label}</span>`
+          ).join(' · ');
+          box.appendChild(hl);
+        }
+
+        frag.appendChild(box);
+      }
+
+      yearGridEl.innerHTML = '';
+      yearGridEl.appendChild(frag);
+    }
+
+    function setYearView(open) {
+      yearViewOpen = open;
+      if (open) {
+        yearViewYear = viewYear;
+        yearViewEl.classList.remove('hidden');
+        monthViewEl.classList.add('hidden');
+        containerEl.classList.add('year-open');
+        toggleYearBtn.classList.add('active');
+        toggleYearBtn.textContent = '返回當月';
+        renderYear();
+      } else {
+        yearViewEl.classList.add('hidden');
+        monthViewEl.classList.remove('hidden');
+        containerEl.classList.remove('year-open');
+        toggleYearBtn.classList.remove('active');
+        toggleYearBtn.textContent = '展開全年度';
+      }
+    }
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      if (yearViewOpen) { yearViewYear -= 1; viewYear = yearViewYear; renderYear(); renderMonth(); return; }
+      viewMonth -= 1;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      renderMonth();
+    });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      if (yearViewOpen) { yearViewYear += 1; viewYear = yearViewYear; renderYear(); renderMonth(); return; }
+      viewMonth += 1;
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      renderMonth();
+    });
+    document.getElementById('prevYearBtn').addEventListener('click', () => {
+      yearViewYear -= 1; viewYear = yearViewYear; renderYear(); renderMonth();
+    });
+    document.getElementById('nextYearBtn').addEventListener('click', () => {
+      yearViewYear += 1; viewYear = yearViewYear; renderYear(); renderMonth();
+    });
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      viewYear = today.getFullYear(); viewMonth = today.getMonth(); yearViewYear = viewYear;
+      selectedDate = new Date(today);
+      setYearView(false);
+      renderMonth();
+    });
+    toggleYearBtn.addEventListener('click', () => setYearView(!yearViewOpen));
+
+    renderWeekdays();
+    renderMonth();
+  })();
+  </script>
+  <script src="assets/nav.js"></script>
+</body>
+</html>

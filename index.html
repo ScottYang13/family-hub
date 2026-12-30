@@ -564,6 +564,8 @@
   (function initWeatherWidget() {
     const GAS_WEATHER_URL = 'https://script.google.com/macros/s/AKfycbw2OpfozG1LNYtrYxn63nFzPv6jr1PeX3U81XA_4h7LJk9qbc1aUVg4wGJdPsus4TSw-g/exec';
     const STORAGE_KEY = 'saved_weather_city';
+    const CACHE_PREFIX = 'weather_cache_';
+    const CACHE_TTL_MS = 30 * 60 * 1000; // 30 分鐘
 
     const CITIES = [
       '基隆市', '臺北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
@@ -625,6 +627,40 @@
       return `${pad(s.getHours())}:00–${pad(e.getHours())}:00`;
     }
 
+    function renderWeather(data, extraNote = '') {
+      const [now, ...rest] = data.forecasts;
+      elIcon.textContent = getEmoji(now.wxCode, now.wx);
+      elTemp.textContent = `${now.minT}°–${now.maxT}°C`;
+      elWx.textContent = now.wx;
+      elSub.textContent = `降雨 ${now.pop}%｜${now.ci}｜${shortPeriod(now.startTime, now.endTime)}${extraNote}`;
+
+      elNext.innerHTML = rest.map(item => `
+        <div class="ww-next-item">
+          <span>${getEmoji(item.wxCode, item.wx)} ${shortPeriod(item.startTime, item.endTime)}</span>
+          <span><strong>${item.minT}°–${item.maxT}°C</strong>（雨 ${item.pop}%）</span>
+        </div>
+      `).join('');
+    }
+
+    function readCache(city) {
+      try {
+        const raw = localStorage.getItem(CACHE_PREFIX + city);
+        if (!raw) return null;
+        return JSON.parse(raw); // { ts, data }
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCache(city, data) {
+      try {
+        localStorage.setItem(CACHE_PREFIX + city, JSON.stringify({
+          ts: Date.now(),
+          data
+        }));
+      } catch (_) {}
+    }
+
     const saved = localStorage.getItem(STORAGE_KEY);
     const defaultCity = CITIES.includes(saved) ? saved : '新北市';
 
@@ -632,42 +668,50 @@
       .map(city => `<option value="${city}" ${city === defaultCity ? 'selected' : ''}>${city}</option>`)
       .join('');
 
-    async function loadWeather(city) {
-      elWx.textContent = '更新中...';
+    async function loadWeather(city, forceRefresh = false) {
+      const cached = readCache(city);
+      const isFresh = cached && cached.data && (Date.now() - cached.ts < CACHE_TTL_MS);
+
+      // 1. 有 30 分鐘內的快取且非手動重整：直接秒顯並結束
+      if (!forceRefresh && isFresh) {
+        renderWeather(cached.data);
+        return;
+      }
+
+      // 2. 有舊快取但已過期：先顯示舊資料，背景更新
+      if (cached && cached.data) {
+        renderWeather(cached.data, '（更新中...）');
+      } else {
+        elWx.textContent = '更新中...';
+      }
+
       try {
         const res = await fetch(`${GAS_WEATHER_URL}?city=${encodeURIComponent(city)}`);
         const data = await res.json();
         if (!data.ok || !data.forecasts || data.forecasts.length === 0) {
           throw new Error(data.error || '讀取失敗');
         }
-
-        const [now, ...rest] = data.forecasts;
-        elIcon.textContent = getEmoji(now.wxCode, now.wx);
-        elTemp.textContent = `${now.minT}°–${now.maxT}°C`;
-        elWx.textContent = now.wx;
-        elSub.textContent = `降雨 ${now.pop}%｜${now.ci}｜${shortPeriod(now.startTime, now.endTime)}`;
-
-        elNext.innerHTML = rest.map(item => `
-          <div class="ww-next-item">
-            <span>${getEmoji(item.wxCode, item.wx)} ${shortPeriod(item.startTime, item.endTime)}</span>
-            <span><strong>${item.minT}°–${item.maxT}°C</strong>（雨 ${item.pop}%）</span>
-          </div>
-        `).join('');
+        writeCache(city, data);
+        renderWeather(data);
       } catch (err) {
-        elWx.textContent = '暫時無法取得天氣';
-        elSub.textContent = err.message;
-        elNext.innerHTML = '';
+        if (cached && cached.data) {
+          renderWeather(cached.data, '（離線快取）');
+        } else {
+          elWx.textContent = '暫時無法取得天氣';
+          elSub.textContent = err.message;
+          elNext.innerHTML = '';
+        }
       }
     }
 
     elCity.addEventListener('change', () => {
       localStorage.setItem(STORAGE_KEY, elCity.value);
-      loadWeather(elCity.value);
+      loadWeather(elCity.value, false);
     });
 
-    elRefresh.addEventListener('click', () => loadWeather(elCity.value));
+    elRefresh.addEventListener('click', () => loadWeather(elCity.value, true));
 
-    loadWeather(defaultCity);
+    loadWeather(defaultCity, false);
   })();
   </script>
 

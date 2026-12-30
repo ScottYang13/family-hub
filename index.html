@@ -52,7 +52,7 @@
     }
     .subtitle { color: #7B7469; font-size: 13px; margin: 0; padding-left: 16px; }
 
-    /* Weather Card (MUJI style, collapsible) */
+    /* Weather Card (MUJI style) */
     .weather-card {
       background: #FFFFFF;
       border: 1px solid #E5E0D8;
@@ -72,10 +72,6 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      flex: 1;
-      min-width: 180px;
-      cursor: pointer;
-      user-select: none;
     }
     .ww-icon {
       font-size: 32px;
@@ -101,23 +97,6 @@
       font-size: 12px;
       color: #7B7469;
       margin-top: 2px;
-    }
-    .ww-toggle-hint {
-      font-size: 11px;
-      color: #7B7469;
-      margin-left: 4px;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-weight: 400;
-    }
-    .ww-caret {
-      display: inline-block;
-      font-size: 10px;
-      transition: transform 0.2s ease;
-    }
-    .weather-card.expanded .ww-caret {
-      transform: rotate(180deg);
     }
     .ww-controls {
       display: flex;
@@ -159,15 +138,12 @@
       border-color: #CFC7BA;
     }
     .ww-next {
-      display: none;
+      display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-top: 12px;
       padding-top: 10px;
       border-top: 1px dashed #E5E0D8;
-    }
-    .weather-card.expanded .ww-next {
-      display: grid;
     }
     .ww-next-item {
       display: flex;
@@ -186,12 +162,12 @@
       font-weight: 600;
     }
 
-    /* Calendar Card (MUJI style, collapsible) */
+    /* Calendar Card (MUJI style) */
     .calendar-card {
       background: #FFFFFF;
       border: 1px solid #E5E0D8;
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 16px;
       margin-bottom: 20px;
       box-shadow: 0 2px 10px rgba(51, 48, 43, 0.03);
     }
@@ -201,57 +177,9 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 0;
+      margin-bottom: 14px;
     }
-    .calendar-card.expanded .cal-header {
-      margin-bottom: 12px;
-    }
-    .cal-toggle-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 190px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .cal-toggle-icon {
-      font-size: 24px;
-      line-height: 1;
-    }
-    .cal-toggle-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #33302B;
-      line-height: 1.25;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .cal-toggle-sub {
-      font-size: 12px;
-      color: #7B7469;
-      margin-top: 2px;
-    }
-    .cal-caret {
-      display: inline-block;
-      font-size: 10px;
-      transition: transform 0.2s ease;
-    }
-    .calendar-card.expanded .cal-caret {
-      transform: rotate(180deg);
-    }
-    .cal-body {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed #E5E0D8;
-    }
-    .calendar-card.expanded .cal-body {
-      display: block;
-    }
-    .cal-nav { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .cal-nav { display: flex; align-items: center; gap: 8px; }
     .cal-title-wrap { min-width: 128px; text-align: center; }
     .cal-title { font-size: 16px; font-weight: 600; color: #33302B; line-height: 1.25; }
     .cal-subtitle { font-size: 11px; color: #7B7469; margin-top: 2px; }
@@ -386,8 +314,8 @@
     /* Year View */
     .hidden { display: none !important; }
     .year-view {
-      margin-top: 12px;
-      padding-top: 14px;
+      margin-top: 16px;
+      padding-top: 16px;
       border-top: 1px solid #E5E0D8;
     }
     .year-header {
@@ -507,6 +435,7 @@
       .cal-day { min-height: 48px; padding: 5px 1px 4px; }
       .cal-num { font-size: 13.5px; }
       .cal-sub { font-size: 9.5px; }
+      .cal-header { justify-content: center; }
     }
   </style>
 </head>
@@ -517,21 +446,16 @@
       <p class="subtitle">常用的生活工具與查詢清單</p>
     </header>
 
-    <section class="weather-card" id="weatherCard" aria-label="今日天氣預報">
+    <section class="weather-card" aria-label="今日天氣預報">
       <div class="ww-header">
-        <div class="ww-main" id="wwToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="wwNext" title="點擊展開／收合後續預報">
+        <div class="ww-main">
           <span class="ww-icon" id="wwIcon">🌡️</span>
           <div>
             <div class="ww-temp-line">
               <span class="ww-temp" id="wwTemp">--°C</span>
               <span class="ww-wx" id="wwWx">載入天氣中...</span>
             </div>
-            <div class="ww-sub">
-              <span id="wwSub">中央氣象署 36 小時預報</span>
-              <span class="ww-toggle-hint" id="wwToggleHint">
-                <span class="ww-caret">▾</span> 預報
-              </span>
-            </div>
+            <div class="ww-sub" id="wwSub">中央氣象署 36 小時預報</div>
           </div>
         </div>
         <div class="ww-controls">
@@ -542,25 +466,8 @@
       <div class="ww-next" id="wwNext"></div>
     </section>
 
-    <section class="calendar-card" id="calendarCard" aria-label="家庭月曆">
+    <section class="calendar-card" aria-label="家庭月曆">
       <div class="cal-header">
-        <div class="cal-toggle-main" id="calToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="calBody" title="點擊展開／收合月曆">
-          <span class="cal-toggle-icon">📅</span>
-          <div>
-            <div class="cal-toggle-title">
-              <span id="calSummaryDate">載入中...</span>
-              <span class="ww-toggle-hint"><span class="cal-caret">▾</span> 月曆</span>
-            </div>
-            <div class="cal-toggle-sub" id="calSummaryLunar"></div>
-          </div>
-        </div>
-        <div class="cal-actions">
-          <button type="button" class="cal-btn" id="todayBtn">今天</button>
-          <button type="button" class="cal-btn" id="toggleYearBtn">展開全年度</button>
-        </div>
-      </div>
-
-      <div class="cal-body" id="calBody">
         <div class="cal-nav">
           <button type="button" class="cal-btn icon-btn" id="prevMonthBtn" aria-label="上個月">‹</button>
           <div class="cal-title-wrap">
@@ -569,26 +476,30 @@
           </div>
           <button type="button" class="cal-btn icon-btn" id="nextMonthBtn" aria-label="下個月">›</button>
         </div>
-
-        <div id="monthView">
-          <div class="cal-weekdays" id="calWeekdays"></div>
-          <div class="cal-days" id="calDays"></div>
-          <div class="cal-detail" id="calDetail"></div>
-          <div class="cal-legend">
-            <span class="legend-item"><i class="legend-dot holiday"></i>國定假日</span>
-            <span class="legend-item"><i class="legend-dot special"></i>農曆／特殊節日</span>
-            <span class="legend-item"><i class="legend-dot today"></i>今天</span>
-          </div>
+        <div class="cal-actions">
+          <button type="button" class="cal-btn" id="todayBtn">今天</button>
+          <button type="button" class="cal-btn" id="toggleYearBtn">展開全年度</button>
         </div>
+      </div>
 
-        <div id="yearView" class="year-view hidden">
-          <div class="year-header">
-            <button type="button" class="cal-btn icon-btn" id="prevYearBtn" aria-label="上一年">‹</button>
-            <div class="year-title" id="yearTitle"></div>
-            <button type="button" class="cal-btn icon-btn" id="nextYearBtn" aria-label="下一年">›</button>
-          </div>
-          <div class="year-grid" id="yearGrid"></div>
+      <div id="monthView">
+        <div class="cal-weekdays" id="calWeekdays"></div>
+        <div class="cal-days" id="calDays"></div>
+        <div class="cal-detail" id="calDetail"></div>
+        <div class="cal-legend">
+          <span class="legend-item"><i class="legend-dot holiday"></i>國定假日</span>
+          <span class="legend-item"><i class="legend-dot special"></i>農曆／特殊節日</span>
+          <span class="legend-item"><i class="legend-dot today"></i>今天</span>
         </div>
+      </div>
+
+      <div id="yearView" class="year-view hidden">
+        <div class="year-header">
+          <button type="button" class="cal-btn icon-btn" id="prevYearBtn" aria-label="上一年">‹</button>
+          <div class="year-title" id="yearTitle"></div>
+          <button type="button" class="cal-btn icon-btn" id="nextYearBtn" aria-label="下一年">›</button>
+        </div>
+        <div class="year-grid" id="yearGrid"></div>
       </div>
     </section>
 
@@ -623,21 +534,18 @@
 
   <script>
   (function initWeatherWidget() {
+    // 請替換成你的 Google Apps Script 部署網址（結尾為 /exec）
     const GAS_WEATHER_URL = 'https://script.google.com/macros/s/AKfycbw2OpfozG1LNYtrYxn63nFzPv6jr1PeX3U81XA_4h7LJk9qbc1aUVg4wGJdPsus4TSw-g/exec';
-    const STORAGE_KEY = 'saved_weather_town';
-    const CACHE_PREFIX = 'weather_3h_cache_';
-    const CACHE_TTL_MS = 30 * 60 * 1000; // 30 分鐘
+    const STORAGE_KEY = 'saved_weather_city';
 
-    const TOWNS = [
-      '樹林區', '板橋區', '新莊區', '土城區', '三峽區', '鶯歌區',
-      '三重區', '中和區', '永和區', '新店區', '蘆洲區', '汐止區',
-      '淡水區', '林口區', '五股區', '泰山區', '瑞芳區', '金山區',
-      '烏來區', '坪林區', '深坑區', '石碇區', '三芝區', '萬里區',
-      '平溪區', '雙溪區', '貢寮區', '八里區', '石門區'
+    const CITIES = [
+      '基隆市', '臺北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
+      '臺中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣',
+      '臺南市', '高雄市', '屏東縣',
+      '宜蘭縣', '花蓮縣', '臺東縣',
+      '澎湖縣', '金門縣', '連江縣'
     ];
 
-    const elCard = document.getElementById('weatherCard');
-    const elToggle = document.getElementById('wwToggle');
     const elCity = document.getElementById('wwCity');
     const elRefresh = document.getElementById('wwRefresh');
     const elIcon = document.getElementById('wwIcon');
@@ -646,20 +554,7 @@
     const elSub = document.getElementById('wwSub');
     const elNext = document.getElementById('wwNext');
 
-    function toggleForecast() {
-      const isExpanded = elCard.classList.toggle('expanded');
-      elToggle.setAttribute('aria-expanded', String(isExpanded));
-    }
-
-    elToggle.addEventListener('click', toggleForecast);
-    elToggle.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleForecast();
-      }
-    });
-
-    function getEmoji(wxCode, wxText = '') {
+    function getEmoji(wxCode) {
       const c = Number(wxCode);
       if (c === 1) return '☀️';
       if (c >= 2 && c <= 3) return '🌤️';
@@ -670,112 +565,59 @@
       if (c >= 23 && c <= 28) return '🌫️';
       if (c >= 29 && c <= 41) return '🌧️';
       if (c === 42) return '❄️';
-
-      if (wxText.includes('雷')) return '⛈️';
-      if (wxText.includes('雪')) return '❄️';
-      if (wxText.includes('雨')) return '🌧️';
-      if (wxText.includes('晴') && (wxText.includes('雲') || wxText.includes('陰'))) return '🌤️';
-      if (wxText.includes('晴')) return '☀️';
-      if (wxText.includes('陰') || wxText.includes('多雲')) return '☁️';
-      if (wxText.includes('霧')) return '🌫️';
       return '🌡️';
     }
 
-    function formatShortTime(isoStr) {
-      if (!isoStr) return '';
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return '';
+    function shortPeriod(startStr, endStr) {
+      const s = new Date(startStr.replace(/-/g, '/'));
+      const e = new Date(endStr.replace(/-/g, '/'));
       const pad = n => String(n).padStart(2, '0');
-      const now = new Date();
-      const isToday = d.getDate() === now.getDate() && d.getMonth() === now.getMonth();
-      const prefix = isToday ? '' : `${d.getMonth() + 1}/${d.getDate()} `;
-      return `${prefix}${pad(d.getHours())}:00`;
-    }
-
-    function renderWeather(data, extraNote = '') {
-      const [now, ...rest] = data.forecasts;
-      elIcon.textContent = getEmoji(now.wxCode, now.wx);
-      elTemp.textContent = `${now.temp}°C`;
-      elWx.textContent = now.wx || '未知';
-      const atText = now.at ? `體感 ${now.at}°｜` : '';
-      const rhText = now.rh ? `濕度 ${now.rh}%｜` : '';
-      elSub.textContent = `${atText}降雨 ${now.pop}%｜${rhText}${formatShortTime(now.time)}${extraNote}`;
-
-      elNext.innerHTML = rest.map(item => `
-        <div class="ww-next-item">
-          <span>${getEmoji(item.wxCode, item.wx)} ${formatShortTime(item.time)}</span>
-          <span><strong>${item.temp}°C</strong>（雨 ${item.pop}%）</span>
-        </div>
-      `).join('');
-    }
-
-    function readCache(town) {
-      try {
-        const raw = localStorage.getItem(CACHE_PREFIX + town);
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function writeCache(town, data) {
-      try {
-        localStorage.setItem(CACHE_PREFIX + town, JSON.stringify({
-          ts: Date.now(),
-          data
-        }));
-      } catch (_) {}
+      return `${pad(s.getHours())}:00–${pad(e.getHours())}:00`;
     }
 
     const saved = localStorage.getItem(STORAGE_KEY);
-    const defaultTown = TOWNS.includes(saved) ? saved : '樹林區';
+    const defaultCity = CITIES.includes(saved) ? saved : '新北市';
 
-    elCity.innerHTML = TOWNS
-      .map(town => `<option value="${town}" ${town === defaultTown ? 'selected' : ''}>新北市 ${town}</option>`)
+    elCity.innerHTML = CITIES
+      .map(city => `<option value="${city}" ${city === defaultCity ? 'selected' : ''}>${city}</option>`)
       .join('');
 
-    async function loadWeather(town, forceRefresh = false) {
-      const cached = readCache(town);
-      const isFresh = cached && cached.data && (Date.now() - cached.ts < CACHE_TTL_MS);
-
-      if (!forceRefresh && isFresh) {
-        renderWeather(cached.data);
-        return;
-      }
-
-      if (cached && cached.data) {
-        renderWeather(cached.data, '（更新中...）');
-      } else {
-        elWx.textContent = '更新中...';
-      }
-
+    async function loadWeather(city) {
+      elWx.textContent = '更新中...';
       try {
-        const res = await fetch(`${GAS_WEATHER_URL}?town=${encodeURIComponent(town)}`);
+        const res = await fetch(`${GAS_WEATHER_URL}?city=${encodeURIComponent(city)}`);
         const data = await res.json();
         if (!data.ok || !data.forecasts || data.forecasts.length === 0) {
           throw new Error(data.error || '讀取失敗');
         }
-        writeCache(town, data);
-        renderWeather(data);
+
+        const [now, ...rest] = data.forecasts;
+        elIcon.textContent = getEmoji(now.wxCode);
+        elTemp.textContent = `${now.minT}°–${now.maxT}°C`;
+        elWx.textContent = now.wx;
+        elSub.textContent = `降雨 ${now.pop}%｜${now.ci}｜${shortPeriod(now.startTime, now.endTime)}`;
+
+        elNext.innerHTML = rest.map(item => `
+          <div class="ww-next-item">
+            <span>${getEmoji(item.wxCode)} ${shortPeriod(item.startTime, item.endTime)}</span>
+            <span><strong>${item.minT}°–${item.maxT}°C</strong>（雨 ${item.pop}%）</span>
+          </div>
+        `).join('');
       } catch (err) {
-        if (cached && cached.data) {
-          renderWeather(cached.data, '（離線快取）');
-        } else {
-          elWx.textContent = '暫時無法取得天氣';
-          elSub.textContent = err.message;
-          elNext.innerHTML = '';
-        }
+        elWx.textContent = '暫時無法取得天氣';
+        elSub.textContent = err.message;
+        elNext.innerHTML = '';
       }
     }
 
     elCity.addEventListener('change', () => {
       localStorage.setItem(STORAGE_KEY, elCity.value);
-      loadWeather(elCity.value, false);
+      loadWeather(elCity.value);
     });
 
-    elRefresh.addEventListener('click', () => loadWeather(elCity.value, true));
+    elRefresh.addEventListener('click', () => loadWeather(elCity.value));
 
-    loadWeather(defaultTown, false);
+    loadWeather(defaultCity);
   })();
   </script>
 
@@ -944,10 +786,6 @@
     let yearViewYear = today.getFullYear();
 
     const containerEl = document.getElementById('mainContainer');
-    const calCardEl = document.getElementById('calendarCard');
-    const calToggleEl = document.getElementById('calToggle');
-    const calSummaryDateEl = document.getElementById('calSummaryDate');
-    const calSummaryLunarEl = document.getElementById('calSummaryLunar');
     const calTitleEl = document.getElementById('calTitle');
     const calSubtitleEl = document.getElementById('calSubtitle');
     const calWeekdaysEl = document.getElementById('calWeekdays');
@@ -958,41 +796,6 @@
     const yearTitleEl = document.getElementById('yearTitle');
     const yearGridEl = document.getElementById('yearGrid');
     const toggleYearBtn = document.getElementById('toggleYearBtn');
-
-    function setCalendarExpanded(expanded) {
-      calCardEl.classList.toggle('expanded', expanded);
-      calToggleEl.setAttribute('aria-expanded', String(expanded));
-      if (!expanded && yearViewOpen) {
-        setYearView(false);
-      }
-    }
-
-    calToggleEl.addEventListener('click', () => {
-      setCalendarExpanded(!calCardEl.classList.contains('expanded'));
-    });
-    calToggleEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setCalendarExpanded(!calCardEl.classList.contains('expanded'));
-      }
-    });
-
-    function renderSummaryHeader() {
-      const info = getDayEvents(today);
-      const y = today.getFullYear();
-      const m = today.getMonth() + 1;
-      const d = today.getDate();
-      const wd = WEEKDAYS[today.getDay()];
-      calSummaryDateEl.textContent = `${y}/${m}/${d}（${wd}）`;
-
-      const lunarText = info.lunar.monthLabel
-        ? `${info.lunar.yearName ? info.lunar.yearName + '年 ' : ''}農曆${info.lunar.monthLabel}${info.lunar.dayLabel}`
-        : '';
-      const eventText = info.events.length
-        ? '｜' + info.events.map(ev => ev.label).join('、')
-        : '';
-      calSummaryLunarEl.textContent = lunarText + eventText;
-    }
 
     function isSameDay(a, b) {
       return a.getFullYear() === b.getFullYear() &&
@@ -1200,22 +1003,13 @@
       yearViewYear += 1; viewYear = yearViewYear; renderYear(); renderMonth();
     });
     document.getElementById('todayBtn').addEventListener('click', () => {
-      setCalendarExpanded(true);
       viewYear = today.getFullYear(); viewMonth = today.getMonth(); yearViewYear = viewYear;
       selectedDate = new Date(today);
       setYearView(false);
       renderMonth();
     });
-    toggleYearBtn.addEventListener('click', () => {
-      if (!calCardEl.classList.contains('expanded')) {
-        setCalendarExpanded(true);
-        setYearView(true);
-      } else {
-        setYearView(!yearViewOpen);
-      }
-    });
+    toggleYearBtn.addEventListener('click', () => setYearView(!yearViewOpen));
 
-    renderSummaryHeader();
     renderWeekdays();
     renderMonth();
   })();

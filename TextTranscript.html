@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>語音轉繁中逐字稿</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 12px;
+      text-align: center;
+    }
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      justify-content: center;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .record-area {
+      text-align: center;
+      margin: 16px 0;
+    }
+    #recordBtn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #recordBtn.recording {
+      background: var(--danger);
+    }
+    #recordBtn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 1.4em;
+    }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .actions button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>語音轉繁體中文</h1>
+
+    <div class="mode-row">
+      <button type="button" class="mode-btn active" data-mode="SMART">智慧模式（去贅字排版）</button>
+      <button type="button" class="mode-btn" data-mode="VERBATIM">逐字稿模式</button>
+    </div>
+
+    <div class="record-area">
+      <button id="recordBtn">開始錄音</button>
+      <div class="status" id="status">準備就緒（支援 iOS / Android）</div>
+    </div>
+
+    <textarea id="output" placeholder="辨識完成的繁體中文文字會顯示在這裡..."></textarea>
+
+    <div class="actions">
+      <button id="copyBtn">一鍵複製</button>
+      <button id="clearBtn">清空</button>
+    </div>
+  </div>
+
+  <script>
+    // 換成你部署好的 Google Apps Script 網頁應用程式網址（結尾為 /exec）
+    const GAS_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let currentMimeType = '';
+    let selectedMode = 'SMART';
+    let timerInterval = null;
+    let seconds = 0;
+
+    const recordBtn = document.getElementById('recordBtn');
+    const statusEl = document.getElementById('status');
+    const outputEl = document.getElementById('output');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    function pickSupportedMimeType() {
+      const candidates = [
+        'audio/mp4',
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus'
+      ];
+      for (const type of candidates) {
+        if (MediaRecorder.isTypeSupported(type)) return type;
+      }
+      return '';
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    recordBtn.addEventListener('click', async () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        currentMimeType = pickSupportedMimeType();
+        mediaRecorder = currentMimeType
+          ? new MediaRecorder(stream, { mimeType: currentMimeType })
+          : new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          clearInterval(timerInterval);
+          stream.getTracks().forEach(t => t.stop());
+          recordBtn.classList.remove('recording');
+          recordBtn.textContent = '開始錄音';
+          recordBtn.disabled = true;
+          statusEl.textContent = '正在上傳並透過 Gemini 轉寫中...';
+
+          const finalMime = (mediaRecorder.mimeType || currentMimeType || 'audio/mp4').split(';')[0];
+          const blob = new Blob(audioChunks, { type: finalMime });
+
+          try {
+            const base64 = await blobToBase64(blob);
+            // 使用 text/plain 避開瀏覽器對 GAS 的 CORS preflight 攔截
+            const res = await fetch(GAS_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                audioBase64: base64,
+                mimeType: finalMime,
+                mode: selectedMode
+              })
+            });
+
+            const json = await res.json();
+            if (json.error) {
+              statusEl.textContent = `錯誤：${json.error}`;
+            } else {
+              const prefix = outputEl.value.trim() ? '\n\n' : '';
+              outputEl.value += prefix + (json.text || '（未辨識到語音內容）');
+              statusEl.textContent = '轉寫完成！';
+            }
+          } catch (err) {
+            statusEl.textContent = `連線失敗：${err.message}`;
+          } finally {
+            recordBtn.disabled = false;
+          }
+        };
+
+        mediaRecorder.start();
+        seconds = 0;
+        recordBtn.classList.add('recording');
+        recordBtn.textContent = '停止並轉寫';
+        statusEl.textContent = `錄音中... ${formatTime(seconds)}`;
+        timerInterval = setInterval(() => {
+          seconds++;
+          statusEl.textContent = `錄音中... ${formatTime(seconds)}`;
+        }, 1000);
+      } catch (err) {
+        statusEl.textContent = '無法存取麥克風，請確認瀏覽器權限與 HTTPS 網址。';
+      }
+    });
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = reader.result;
+          resolve(result.split(',')[1]);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      if (!outputEl.value) return;
+      await navigator.clipboard.writeText(outputEl.value);
+      const old = copyBtn.textContent;
+      copyBtn.textContent = '已複製！';
+      setTimeout(() => (copyBtn.textContent = old), 1500);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      outputEl.value = '';
+      statusEl.textContent = '已清空';
+    });
+  </script>
+</body>
+</html>

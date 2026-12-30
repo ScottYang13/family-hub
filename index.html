@@ -624,16 +624,16 @@
   <script>
   (function initWeatherWidget() {
     const GAS_WEATHER_URL = 'https://script.google.com/macros/s/AKfycbw2OpfozG1LNYtrYxn63nFzPv6jr1PeX3U81XA_4h7LJk9qbc1aUVg4wGJdPsus4TSw-g/exec';
-    const STORAGE_KEY = 'saved_weather_city';
-    const CACHE_PREFIX = 'weather_cache_';
+    const STORAGE_KEY = 'saved_weather_town';
+    const CACHE_PREFIX = 'weather_3h_cache_';
     const CACHE_TTL_MS = 30 * 60 * 1000; // 30 分鐘
 
-    const CITIES = [
-      '基隆市', '臺北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
-      '臺中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣',
-      '臺南市', '高雄市', '屏東縣',
-      '宜蘭縣', '花蓮縣', '臺東縣',
-      '澎湖縣', '金門縣', '連江縣'
+    const TOWNS = [
+      '樹林區', '板橋區', '新莊區', '土城區', '三峽區', '鶯歌區',
+      '三重區', '中和區', '永和區', '新店區', '蘆洲區', '汐止區',
+      '淡水區', '林口區', '五股區', '泰山區', '瑞芳區', '金山區',
+      '烏來區', '坪林區', '深坑區', '石碇區', '三芝區', '萬里區',
+      '平溪區', '雙溪區', '貢寮區', '八里區', '石門區'
     ];
 
     const elCard = document.getElementById('weatherCard');
@@ -681,41 +681,46 @@
       return '🌡️';
     }
 
-    function shortPeriod(startStr, endStr) {
-      const s = new Date(startStr.replace(/-/g, '/'));
-      const e = new Date(endStr.replace(/-/g, '/'));
+    function formatShortTime(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '';
       const pad = n => String(n).padStart(2, '0');
-      return `${pad(s.getHours())}:00–${pad(e.getHours())}:00`;
+      const now = new Date();
+      const isToday = d.getDate() === now.getDate() && d.getMonth() === now.getMonth();
+      const prefix = isToday ? '' : `${d.getMonth() + 1}/${d.getDate()} `;
+      return `${prefix}${pad(d.getHours())}:00`;
     }
 
     function renderWeather(data, extraNote = '') {
       const [now, ...rest] = data.forecasts;
       elIcon.textContent = getEmoji(now.wxCode, now.wx);
-      elTemp.textContent = `${now.minT}°–${now.maxT}°C`;
-      elWx.textContent = now.wx;
-      elSub.textContent = `降雨 ${now.pop}%｜${now.ci}｜${shortPeriod(now.startTime, now.endTime)}${extraNote}`;
+      elTemp.textContent = `${now.temp}°C`;
+      elWx.textContent = now.wx || '未知';
+      const atText = now.at ? `體感 ${now.at}°｜` : '';
+      const rhText = now.rh ? `濕度 ${now.rh}%｜` : '';
+      elSub.textContent = `${atText}降雨 ${now.pop}%｜${rhText}${formatShortTime(now.time)}${extraNote}`;
 
       elNext.innerHTML = rest.map(item => `
         <div class="ww-next-item">
-          <span>${getEmoji(item.wxCode, item.wx)} ${shortPeriod(item.startTime, item.endTime)}</span>
-          <span><strong>${item.minT}°–${item.maxT}°C</strong>（雨 ${item.pop}%）</span>
+          <span>${getEmoji(item.wxCode, item.wx)} ${formatShortTime(item.time)}</span>
+          <span><strong>${item.temp}°C</strong>（雨 ${item.pop}%）</span>
         </div>
       `).join('');
     }
 
-    function readCache(city) {
+    function readCache(town) {
       try {
-        const raw = localStorage.getItem(CACHE_PREFIX + city);
-        if (!raw) return null;
-        return JSON.parse(raw);
+        const raw = localStorage.getItem(CACHE_PREFIX + town);
+        return raw ? JSON.parse(raw) : null;
       } catch (_) {
         return null;
       }
     }
 
-    function writeCache(city, data) {
+    function writeCache(town, data) {
       try {
-        localStorage.setItem(CACHE_PREFIX + city, JSON.stringify({
+        localStorage.setItem(CACHE_PREFIX + town, JSON.stringify({
           ts: Date.now(),
           data
         }));
@@ -723,14 +728,14 @@
     }
 
     const saved = localStorage.getItem(STORAGE_KEY);
-    const defaultCity = CITIES.includes(saved) ? saved : '新北市';
+    const defaultTown = TOWNS.includes(saved) ? saved : '樹林區';
 
-    elCity.innerHTML = CITIES
-      .map(city => `<option value="${city}" ${city === defaultCity ? 'selected' : ''}>${city}</option>`)
+    elCity.innerHTML = TOWNS
+      .map(town => `<option value="${town}" ${town === defaultTown ? 'selected' : ''}>新北市 ${town}</option>`)
       .join('');
 
-    async function loadWeather(city, forceRefresh = false) {
-      const cached = readCache(city);
+    async function loadWeather(town, forceRefresh = false) {
+      const cached = readCache(town);
       const isFresh = cached && cached.data && (Date.now() - cached.ts < CACHE_TTL_MS);
 
       if (!forceRefresh && isFresh) {
@@ -745,12 +750,12 @@
       }
 
       try {
-        const res = await fetch(`${GAS_WEATHER_URL}?city=${encodeURIComponent(city)}`);
+        const res = await fetch(`${GAS_WEATHER_URL}?town=${encodeURIComponent(town)}`);
         const data = await res.json();
         if (!data.ok || !data.forecasts || data.forecasts.length === 0) {
           throw new Error(data.error || '讀取失敗');
         }
-        writeCache(city, data);
+        writeCache(town, data);
         renderWeather(data);
       } catch (err) {
         if (cached && cached.data) {
@@ -770,7 +775,7 @@
 
     elRefresh.addEventListener('click', () => loadWeather(elCity.value, true));
 
-    loadWeather(defaultCity, false);
+    loadWeather(defaultTown, false);
   })();
   </script>
 

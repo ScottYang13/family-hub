@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣天氣預報</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: #f5f4f0;
+      color: #2c2c2c;
+      display: flex;
+      justify-content: center;
+    }
+
+    .weather-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      border: 1px solid #ebe8e0;
+    }
+
+    .weather-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .city-select {
+      font-size: 16px;
+      font-weight: 600;
+      color: #2c2c2c;
+      background: #f7f6f2;
+      border: 1px solid #dedad0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .city-select:focus {
+      border-color: #7f7768;
+    }
+
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid #dedad0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      color: #5a554c;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .refresh-btn:hover {
+      background: #f7f6f2;
+    }
+
+    .current-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: #f9f8f4;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .current-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .wx-icon-lg {
+      font-size: 42px;
+      line-height: 1;
+    }
+
+    .temp-range {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .wx-desc {
+      font-size: 14px;
+      color: #5a554c;
+      margin-top: 4px;
+    }
+
+    .pop-badge {
+      text-align: right;
+      font-size: 13px;
+      color: #4a6b82;
+      background: #edf3f7;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ci-text {
+      font-size: 12px;
+      color: #78736a;
+      margin-top: 4px;
+    }
+
+    .forecast-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .forecast-row {
+      display: grid;
+      grid-template-columns: 1.2fr 32px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #f0ede6;
+      font-size: 14px;
+    }
+
+    .row-time {
+      color: #5a554c;
+      font-size: 13px;
+    }
+
+    .row-icon {
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .row-wx {
+      font-size: 13px;
+      color: #3a3834;
+    }
+
+    .row-right {
+      text-align: right;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .row-pop {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: #4a6b82;
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 28px 0;
+      color: #78736a;
+      font-size: 14px;
+    }
+
+    .updated-at {
+      margin-top: 12px;
+      text-align: right;
+      font-size: 11px;
+      color: #9b968c;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="weather-card">
+    <div class="weather-header">
+      <select id="citySelect" class="city-select" aria-label="選擇縣市"></select>
+      <button id="refreshBtn" class="refresh-btn" type="button">重新整理</button>
+    </div>
+
+    <div id="weatherContent">
+      <div class="status-msg">載入天氣資料中...</div>
+    </div>
+  </div>
+
+  <script>
+    // 請替換成你的 Google Apps Script 部署網址（結尾為 /exec）
+    const GAS_WEATHER_URL = 'https://script.google.com/macros/s/你的部署ID/exec';
+    const STORAGE_KEY = 'saved_weather_city';
+
+    // 全台 22 縣市（中央氣象署要求必須使用正體「臺」）
+    const CITIES = [
+      '基隆市', '臺北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣',
+      '臺中市', '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣',
+      '臺南市', '高雄市', '屏東縣',
+      '宜蘭縣', '花蓮縣', '臺東縣',
+      '澎湖縣', '金門縣', '連江縣'
+    ];
+
+    const citySelect = document.getElementById('citySelect');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const weatherContent = document.getElementById('weatherContent');
+
+    // 天氣代碼 (wxCode) 對應 Emoji
+    function getWeatherEmoji(wxCode) {
+      const code = Number(wxCode);
+      if (code === 1) return '☀️';
+      if (code >= 2 && code <= 3) return '🌤️';
+      if (code >= 4 && code <= 7) return '☁️';
+      if (code >= 8 && code <= 14) return '🌧️';
+      if (code >= 15 && code <= 18) return '⛈️';
+      if (code >= 19 && code <= 22) return '🌦️';
+      if (code >= 23 && code <= 28) return '🌫️';
+      if (code >= 29 && code <= 41) return '🌧️';
+      if (code === 42) return '❄️';
+      return '🌡️';
+    }
+
+    // 把 "2026-12-30 12:00:00" 轉成簡短易讀的 "12/30 12:00–18:00"
+    function formatPeriod(startStr, endStr) {
+      const s = new Date(startStr.replace(/-/g, '/'));
+      const e = new Date(endStr.replace(/-/g, '/'));
+      const mm = s.getMonth() + 1;
+      const dd = s.getDate();
+      const pad = n => String(n).padStart(2, '0');
+      return `${mm}/${dd} ${pad(s.getHours())}:00–${pad(e.getHours())}:00`;
+    }
+
+    function initCitySelect() {
+      const savedCity = localStorage.getItem(STORAGE_KEY);
+      const defaultCity = CITIES.includes(savedCity) ? savedCity : '新北市';
+
+      citySelect.innerHTML = CITIES
+        .map(city => `<option value="${city}" ${city === defaultCity ? 'selected' : ''}>${city}</option>`)
+        .join('');
+
+      citySelect.addEventListener('change', () => {
+        const selected = citySelect.value;
+        localStorage.setItem(STORAGE_KEY, selected);
+        loadWeather(selected);
+      });
+
+      refreshBtn.addEventListener('click', () => loadWeather(citySelect.value));
+
+      return defaultCity;
+    }
+
+    async function loadWeather(city) {
+      weatherContent.innerHTML = '<div class="status-msg">載入天氣資料中...</div>';
+
+      try {
+        const res = await fetch(`${GAS_WEATHER_URL}?city=${encodeURIComponent(city)}`);
+        const data = await res.json();
+
+        if (!data.ok || !data.forecasts || data.forecasts.length === 0) {
+          throw new Error(data.error || '無法取得預報資料');
+        }
+
+        const [now, ...nextList] = data.forecasts;
+
+        const nextRowsHtml = nextList.map(item => `
+          <div class="forecast-row">
+            <div class="row-time">${formatPeriod(item.startTime, item.endTime)}</div>
+            <div class="row-icon">${getWeatherEmoji(item.wxCode)}</div>
+            <div class="row-wx">${item.wx}</div>
+            <div class="row-right">
+              ${item.minT}°–${item.maxT}°C
+              <span class="row-pop">降雨 ${item.pop}%</span>
+            </div>
+          </div>
+        `).join('');
+
+        const updatedTime = new Date(data.updatedAt).toLocaleTimeString('zh-TW', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        weatherContent.innerHTML = `
+          <div class="current-box">
+            <div class="current-main">
+              <div class="wx-icon-lg">${getWeatherEmoji(now.wxCode)}</div>
+              <div>
+                <div class="temp-range">${now.minT}°–${now.maxT}°C</div>
+                <div class="wx-desc">${now.wx}</div>
+                <div class="ci-text">${now.ci}｜${formatPeriod(now.startTime, now.endTime)}</div>
+              </div>
+            </div>
+            <div class="pop-badge">降雨 ${now.pop}%</div>
+          </div>
+          <div class="forecast-list">${nextRowsHtml}</div>
+          <div class="updated-at">資料更新：${updatedTime}（中央氣象署）</div>
+        `;
+      } catch (err) {
+        weatherContent.innerHTML = `<div class="status-msg">讀取失敗：${err.message}</div>`;
+      }
+    }
+
+    const initialCity = initCitySelect();
+    loadWeather(initialCity);
+  </script>
+</body>
+</html>

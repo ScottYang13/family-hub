@@ -3,141 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>語音轉繁中逐字稿</title>
+  <title>語音轉文字 - Family Hub</title>
+  <link rel="stylesheet" href="assets/theme.css" />
   <style>
-    :root {
-      --bg: #f5f7fa;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --danger: #dc2626;
-      --border: #e5e7eb;
-    }
     * { box-sizing: border-box; }
+
     body {
-      margin: 0;
-      padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--muji-bg);
+      color: var(--muji-text);
       min-height: 100vh;
     }
-    .container {
+
+    .page-wrap {
       max-width: 640px;
       margin: 0 auto;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      padding: 20px 16px 24px;
     }
-    h1 {
-      font-size: 1.25rem;
-      margin: 0 0 12px;
+
+    .page-header {
+      margin-bottom: 16px;
       text-align: center;
     }
+
+    .page-header h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      color: var(--muji-text);
+      letter-spacing: 0.04em;
+    }
+
+    .page-header p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muji-muted);
+    }
+
+    .card {
+      background: var(--muji-surface);
+      border: 1px solid var(--muji-border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(51, 48, 43, 0.04);
+    }
+
     .mode-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
-      justify-content: center;
+      margin-bottom: 14px;
     }
+
     .mode-btn {
       flex: 1;
-      padding: 10px;
-      border: 1px solid var(--border);
+      padding: 10px 8px;
+      border: 1px solid var(--muji-border);
       border-radius: 10px;
-      background: #fff;
-      font-size: 0.9rem;
+      background: var(--muji-subtle);
+      color: var(--muji-muted);
+      font-size: 0.88rem;
       cursor: pointer;
+      transition: all 0.2s;
     }
+
     .mode-btn.active {
-      border-color: var(--primary);
-      background: #eff6ff;
-      color: var(--primary);
+      border-color: var(--muji-sage);
+      background: var(--muji-sage-light);
+      color: var(--muji-sage-dark);
       font-weight: 600;
     }
+
     .record-area {
       text-align: center;
-      margin: 16px 0;
+      margin: 14px 0 10px;
     }
+
     #recordBtn {
       width: 100%;
-      padding: 16px;
-      font-size: 1.05rem;
+      padding: 15px;
+      font-size: 1.02rem;
       font-weight: 600;
+      letter-spacing: 0.04em;
       border: none;
       border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
+      background: var(--muji-sage);
+      color: #FFFFFF;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: background 0.2s, opacity 0.2s;
     }
+
+    #recordBtn:active {
+      background: var(--muji-sage-dark);
+    }
+
     #recordBtn.recording {
-      background: var(--danger);
+      background: var(--muji-danger);
     }
+
     #recordBtn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
+
     .status {
       margin-top: 10px;
-      font-size: 0.9rem;
-      color: var(--muted);
+      font-size: 0.86rem;
+      color: var(--muji-muted);
       min-height: 1.4em;
+      line-height: 1.4;
+      word-break: break-word;
     }
+
+    .status.error {
+      color: var(--muji-danger);
+      background: var(--muji-danger-light);
+      border: 1px solid #ebd0cc;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
     textarea {
       width: 100%;
-      min-height: 220px;
-      margin-top: 16px;
-      padding: 12px;
-      border: 1px solid var(--border);
+      min-height: 240px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--muji-border);
       border-radius: 12px;
-      font-size: 1rem;
-      line-height: 1.6;
+      background: #FCFBF9;
+      color: var(--muji-text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      line-height: 1.65;
       resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
     }
+
+    textarea:focus {
+      border-color: var(--muji-sage);
+      background: var(--muji-surface);
+    }
+
     .actions {
-      display: flex;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
       margin-top: 12px;
     }
-    .actions button {
-      flex: 1;
-      padding: 12px;
-      border: 1px solid var(--border);
+
+    .action-btn {
+      padding: 11px 12px;
+      border: 1px solid var(--muji-border);
       border-radius: 10px;
-      background: #fff;
-      font-size: 0.95rem;
+      background: var(--muji-surface);
+      color: var(--muji-text);
+      font-size: 0.9rem;
+      font-weight: 500;
       cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .action-btn:active {
+      background: var(--muji-subtle);
+    }
+
+    .action-btn.primary {
+      border-color: var(--muji-wood);
+      background: var(--muji-wood-light);
+      color: var(--muji-wood);
+    }
+
+    .action-btn.danger {
+      color: var(--muji-danger);
+      padding: 11px 14px;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muji-muted);
+      text-align: center;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>語音轉繁體中文</h1>
-
-    <div class="mode-row">
-      <button type="button" class="mode-btn active" data-mode="SMART">智慧模式（去贅字排版）</button>
-      <button type="button" class="mode-btn" data-mode="VERBATIM">逐字稿模式</button>
+  <div class="page-wrap">
+    <div class="page-header">
+      <h1>語音轉文字</h1>
+      <p>中文輸出繁體，英文與日文保留原文</p>
     </div>
 
-    <div class="record-area">
-      <button id="recordBtn">開始錄音</button>
-      <div class="status" id="status">準備就緒（支援 iOS / Android）</div>
-    </div>
+    <div class="card">
+      <div class="mode-row">
+        <button type="button" class="mode-btn active" data-mode="SMART">智慧排版（去贅字）</button>
+        <button type="button" class="mode-btn" data-mode="VERBATIM">原音逐字稿</button>
+      </div>
 
-    <textarea id="output" placeholder="辨識完成的繁體中文文字會顯示在這裡..."></textarea>
+      <div class="record-area">
+        <button id="recordBtn">開始錄音</button>
+        <div class="status" id="status">準備就緒（支援 iOS / Android）</div>
+      </div>
 
-    <div class="actions">
-      <button id="copyBtn">一鍵複製</button>
-      <button id="clearBtn">清空</button>
+      <textarea id="output" placeholder="辨識完成的文字會顯示在這裡，並自動暫存在本機..."></textarea>
+
+      <div class="actions">
+        <button type="button" class="action-btn" id="copyBtn">一鍵複製</button>
+        <button type="button" class="action-btn primary" id="downloadBtn">下載 .txt</button>
+        <button type="button" class="action-btn danger" id="clearBtn">清空</button>
+      </div>
+
+      <div class="hint">內容會自動保存於此裝置瀏覽器，重新整理也不會遺失。</div>
     </div>
   </div>
 
+  <!-- 共用導覽列 -->
+  <script src="assets/nav.js"></script>
+
   <script>
     // 換成你部署好的 Google Apps Script 網頁應用程式網址（結尾為 /exec）
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbzhpmTVIjCd3_DZbgAPYWamGtVIObw7jB3grozqacGieeorKisPr8O8KkZsgwcGfkTc/exec';
+    const GAS_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+    const STORAGE_KEY = 'family_hub_transcribe_draft';
 
     let mediaRecorder = null;
     let audioChunks = [];
@@ -150,7 +236,23 @@
     const statusEl = document.getElementById('status');
     const outputEl = document.getElementById('output');
     const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
     const clearBtn = document.getElementById('clearBtn');
+
+    // 載入本機暫存文字
+    const savedText = localStorage.getItem(STORAGE_KEY);
+    if (savedText) {
+      outputEl.value = savedText;
+    }
+
+    outputEl.addEventListener('input', () => {
+      localStorage.setItem(STORAGE_KEY, outputEl.value);
+    });
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.classList.toggle('error', isError);
+    }
 
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -168,7 +270,7 @@
         'audio/ogg;codecs=opus'
       ];
       for (const type of candidates) {
-        if (MediaRecorder.isTypeSupported(type)) return type;
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(type)) return type;
       }
       return '';
     }
@@ -203,14 +305,13 @@
           recordBtn.classList.remove('recording');
           recordBtn.textContent = '開始錄音';
           recordBtn.disabled = true;
-          statusEl.textContent = '正在上傳並透過 Gemini 轉寫中...';
+          setStatus('正在上傳並透過 Gemini 轉寫中...');
 
           const finalMime = (mediaRecorder.mimeType || currentMimeType || 'audio/mp4').split(';')[0];
           const blob = new Blob(audioChunks, { type: finalMime });
 
           try {
             const base64 = await blobToBase64(blob);
-            // 使用 text/plain 避開瀏覽器對 GAS 的 CORS preflight 攔截
             const res = await fetch(GAS_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -221,16 +322,24 @@
               })
             });
 
-            const json = await res.json();
+            const rawText = await res.text();
+            let json;
+            try {
+              json = JSON.parse(rawText);
+            } catch (e) {
+              throw new Error(`伺服器未回傳 JSON (HTTP ${res.status}): ${rawText.slice(0, 120)}`);
+            }
+
             if (json.error) {
-              statusEl.textContent = `錯誤：${json.error}`;
+              setStatus(`錯誤：${json.error}`, true);
             } else {
               const prefix = outputEl.value.trim() ? '\n\n' : '';
               outputEl.value += prefix + (json.text || '（未辨識到語音內容）');
-              statusEl.textContent = '轉寫完成！';
+              localStorage.setItem(STORAGE_KEY, outputEl.value);
+              setStatus('轉寫完成！');
             }
           } catch (err) {
-            statusEl.textContent = `連線失敗：${err.message}`;
+            setStatus(`連線失敗：${err.message}`, true);
           } finally {
             recordBtn.disabled = false;
           }
@@ -240,39 +349,54 @@
         seconds = 0;
         recordBtn.classList.add('recording');
         recordBtn.textContent = '停止並轉寫';
-        statusEl.textContent = `錄音中... ${formatTime(seconds)}`;
+        setStatus(`錄音中... ${formatTime(seconds)}`);
         timerInterval = setInterval(() => {
           seconds++;
-          statusEl.textContent = `錄音中... ${formatTime(seconds)}`;
+          setStatus(`錄音中... ${formatTime(seconds)}`);
         }, 1000);
       } catch (err) {
-        statusEl.textContent = '無法存取麥克風，請確認瀏覽器權限與 HTTPS 網址。';
+        setStatus('無法存取麥克風，請確認瀏覽器權限與 HTTPS 網址。', true);
       }
     });
 
     function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onloadend = () => {
-          const result = reader.result;
-          resolve(result.split(',')[1]);
-        };
+        reader.onloadend = () => resolve(reader.result.split(',')[1]);
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
     }
 
     copyBtn.addEventListener('click', async () => {
-      if (!outputEl.value) return;
+      if (!outputEl.value.trim()) return;
       await navigator.clipboard.writeText(outputEl.value);
       const old = copyBtn.textContent;
       copyBtn.textContent = '已複製！';
       setTimeout(() => (copyBtn.textContent = old), 1500);
     });
 
+    downloadBtn.addEventListener('click', () => {
+      const text = outputEl.value.trim();
+      if (!text) return;
+
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const now = new Date();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+
+      a.href = url;
+      a.download = `transcript_${stamp}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
     clearBtn.addEventListener('click', () => {
+      if (!outputEl.value) return;
       outputEl.value = '';
-      statusEl.textContent = '已清空';
+      localStorage.removeItem(STORAGE_KEY);
+      setStatus('已清空');
     });
   </script>
 </body>
